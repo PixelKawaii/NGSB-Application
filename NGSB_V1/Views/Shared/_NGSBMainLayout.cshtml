@@ -1,0 +1,79 @@
+@{
+    Layout = "~/Views/Shared/_NGSBLayout.cshtml";
+}
+
+<header>
+    <div class="navbar-fixed">
+        <nav class="white z-depth-1">
+            <div class="nav-wrapper">
+                <a href="/NGSB/Home" class="brand-logo left">
+                    <img src="~/Content/Image/WebLogo.png" alt="Logo" style="height: 45px; margin-top: 10px; margin-left: 20px;">
+                </a>
+
+                <a href="#" data-target="mobile-menu" class="sidenav-trigger right grey-text text-darken-3">
+                    <i class="material-icons">menu</i>
+                </a>
+
+                <ul class="left hide-on-med-and-down" style="margin-left: 280px;">
+                    <li><a href="/NGSB/Home" class="grey-text text-darken-1">Home</a></li>
+                    <li><a href="/NGSB/Accounts" class="grey-text text-darken-1">Accounts</a></li>
+                    <li><a href="/NGSB/About" class="grey-text text-darken-1">About</a></li>
+                    <li><a href="/NGSB/Contact" class="grey-text text-darken-1">Contact</a></li>
+                </ul>
+
+                <ul class="right hide-on-med-and-down">
+                    <li>
+                        <a href="/NGSB/Login" class="valign-wrapper grey-text text-darken-3">
+                            <i class="material-icons" style="margin-right: 5px;">exit_to_app</i>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </div>
+
+    <ul class="sidenav" id="mobile-menu">
+        <li>
+            <div class="user-view">
+                <a href="#"><img class="circle" src="https://via.placeholder.com/60" alt="Profile"></a>
+                <a href="#"><span class="black-text name">My Account</span></a>
+            </div>
+        </li>
+        <li><div class="divider"></div></li>
+        <li><a href="/NGSB/Home" class="waves-effect">Home</a></li>
+        <li><a href="/NGSB/Accounts" class="waves-effect">Accounts</a></li>
+        <li><a href="/NGSB/About" class="waves-effect">About</a></li>
+        <li><a href="/NGSB/Contact" class="waves-effect">Contact</a></li>
+        <li><div class="divider"></div></li>
+        <li><a href="/NGSB/Login" class="waves-effect">Logout</a></li>
+    </ul>
+</header>
+
+@RenderBody()
+
+@*<footer class="page-footer grey darken-4">
+    <div class="container">
+        <div class="row">
+            <div class="col l6 s12">
+                <h5 class="amber-text text-lighten-2">New Gold Standard Bank</h5>
+                <p class="grey-text text-lighten-4">Website Version of the App NGSB. Available in Android Only</p>
+                <p class="grey-text text-darken-2">coming soon in IOS</p>
+            </div>
+            <div class="col l4 offset-l2 s12">
+                <h5 class="white-text">Links</h5>
+                <ul>
+                    <li><a class="grey-text text-lighten-3" href="#!">Download</a></li>
+                    <li><a class="grey-text text-lighten-3" href="#!">Donation (Please donate, I not a real bank)</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="footer-copyright black">
+        <div class="container center-align grey-text text-darken-1">
+            NGSB Mob and Web Application Project
+        </div>
+    </div>
+</footer>*@
+
+
