@@ -1,0 +1,843 @@
+@{
+    Layout = "~/Views/Shared/_NGSBMainLayout.cshtml";
+    ViewBag.Title = "Financial Dashboard - NGSB";
+}
+
+<main class="dash-page">
+    <!-- ===== Hero Header ===== -->
+    <section class="ngsb-hero">
+        <div class="container">
+            <div class="row valign-wrapper" style="margin-bottom:0; flex-wrap:wrap;">
+                <div class="col s12 m7">
+                    <div class="hero-sub" style="margin-top:8px;">New Gold Standard Bank</div>
+                    <h3 class="hero-title">Financial Dashboard</h3>
+                    <p class="hero-desc">
+                        Your personalized financial overview &mdash; track combined balances, pinned cards, and account activity synced across Web &amp; Android.
+                        <i class="material-icons tiny amber-text">auto_awesome</i>
+                    </p>
+                </div>
+                <div class="col s12 m5">
+                    <div class="glass-box dash-total-box">
+                        <div class="label">
+                            <i class="material-icons tiny">account_balance_wallet</i> Total Balance
+                        </div>
+                        <div class="amount">&#8369; {{getTotalBalance() | number:2}}</div>
+                        <div class="dash-glass-meta">
+                            <i class="material-icons tiny amber-text text-lighten-2">layers</i>
+                            <span>across {{UserAccounts.length}} linked {{UserAccounts.length === 1 ? 'account' : 'accounts'}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- ===== Overlapping Quick-Action Strip (.lift-card) ===== -->
+        <div class="card-panel lift-card z-depth-3 dash-action-strip">
+            <div class="dash-action-info">
+                <div class="icon-badge dash-action-badge">
+                    <i class="material-icons">bolt</i>
+                </div>
+                <div>
+                    <div class="dash-eyebrow">Quick Actions</div>
+                    <div class="dash-action-sub">Jump directly to your accounts, saved contacts, or workspace settings.</div>
+                </div>
+            </div>
+            <div class="dash-action-buttons">
+                <a href="" class="waves-effect waves-light btn btn-gold" ng-click="PageGo('Accounts')">
+                    <i class="material-icons left">account_balance_wallet</i>Accounts
+                </a>
+                <a href="" class="waves-effect btn btn-ghost dash-outline-btn" ng-click="PageGo('Contacts')">
+                    <i class="material-icons left">contacts</i>Contacts
+                </a>
+                <a href="" class="waves-effect btn btn-ghost dash-outline-btn" ng-click="PageGo('Settings')">
+                    <i class="material-icons left">settings</i>Settings
+                </a>
+            </div>
+        </div>
+
+        <!-- ===== KPI Summary Row ===== -->
+        <div class="section-title">
+            <i class="material-icons amber-text text-darken-2">insights</i>
+            <h4>Portfolio Summary</h4>
+            <div class="line"></div>
+        </div>
+
+        <div class="row dash-kpi-row">
+            <!-- KPI 1: Total Linked Accounts -->
+            <div class="col s12 m6 l3 dash-kpi-col">
+                <div class="card-panel ngsb-card hover-lift z-depth-1 dash-kpi-card" style="animation-delay:.04s;">
+                    <div class="dash-kpi-head">
+                        <div class="icon-badge dash-kpi-icon">
+                            <i class="material-icons">account_balance</i>
+                        </div>
+                        <span class="dark-chip dash-kpi-tag">Total</span>
+                    </div>
+                    <div class="dash-kpi-label">Linked Accounts</div>
+                    <div class="dash-kpi-value">{{UserAccounts.length}}</div>
+                    <div class="dash-kpi-hint">Active banks &amp; e-wallets</div>
+                </div>
+            </div>
+
+            <!-- KPI 2: Pinned Cards -->
+            <div class="col s12 m6 l3 dash-kpi-col">
+                <div class="card-panel ngsb-card hover-lift z-depth-1 dash-kpi-card" style="animation-delay:.10s;">
+                    <div class="dash-kpi-head">
+                        <div class="icon-badge dash-kpi-icon">
+                            <i class="material-icons">push_pin</i>
+                        </div>
+                        <span class="gold-chip dash-kpi-chip">Priority</span>
+                    </div>
+                    <div class="dash-kpi-label">Pinned Cards</div>
+                    <div class="dash-kpi-value">{{(UserAccounts | filter:{isPinned:true}:true).length}}</div>
+                    <div class="dash-kpi-hint">Featured at the top of your list</div>
+                </div>
+            </div>
+
+            <!-- KPI 3: QR-Ready Accounts -->
+            <div class="col s12 m6 l3 dash-kpi-col">
+                <div class="card-panel ngsb-card hover-lift z-depth-1 dash-kpi-card" style="animation-delay:.16s;">
+                    <div class="dash-kpi-head">
+                        <div class="icon-badge dash-kpi-icon">
+                            <i class="material-icons">qr_code_2</i>
+                        </div>
+                        <span class="gold-chip dash-kpi-chip">Scan &amp; Pay</span>
+                    </div>
+                    <div class="dash-kpi-label">QR-Ready Accounts</div>
+                    <div class="dash-kpi-value">{{(UserAccounts | filter:{hasQr:true}:true).length}}</div>
+                    <div class="dash-kpi-hint">Cards with uploaded QR codes</div>
+                </div>
+            </div>
+
+            <!-- KPI 4: Account Types Breakdown -->
+            <div class="col s12 m6 l3 dash-kpi-col">
+                <div class="card-panel ngsb-card hover-lift z-depth-1 dash-kpi-card" style="animation-delay:.22s;">
+                    <div class="dash-kpi-head">
+                        <div class="icon-badge dash-kpi-icon">
+                            <i class="material-icons">donut_small</i>
+                        </div>
+                        <span class="dark-chip dash-kpi-tag">Mix</span>
+                    </div>
+                    <div class="dash-kpi-label">Account Types</div>
+                    <div class="dash-type-list">
+                        <div class="dash-type-row">
+                            <span class="dash-type-name">
+                                <span class="dash-dot dash-dot-gold"></span>E-Wallet
+                            </span>
+                            <span class="dash-type-count">{{(UserAccounts | filter:{type:'E-Wallet'}:true).length}}</span>
+                        </div>
+                        <div class="dash-type-row">
+                            <span class="dash-type-name">
+                                <span class="dash-dot dash-dot-orange"></span>E-Bank
+                            </span>
+                            <span class="dash-type-count">{{(UserAccounts | filter:{type:'E-Bank'}:true).length}}</span>
+                        </div>
+                        <div class="dash-type-row">
+                            <span class="dash-type-name">
+                                <span class="dash-dot dash-dot-dark"></span>Bank
+                            </span>
+                            <span class="dash-type-count">{{(UserAccounts | filter:{type:'Bank'}:true).length}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Pinned & Top Accounts Preview ===== -->
+        <div class="section-title dash-section-between">
+            <div class="dash-section-left">
+                <i class="material-icons amber-text text-darken-2">star</i>
+                <h4>Pinned &amp; Top Accounts</h4>
+            </div>
+            <div class="line hide-on-small-only"></div>
+            <a href="" class="gold-link dash-manage-link" ng-click="PageGo('Accounts')">
+                <span>Manage All Accounts</span>
+                <i class="material-icons tiny">arrow_forward</i>
+            </a>
+        </div>
+
+        <div class="row" ng-if="UserAccounts.length > 0">
+            <div class="col s12 m6 l4" ng-repeat="acc in UserAccounts | orderBy:['-isPinned','-balance'] | limitTo:6">
+                <div class="card bank-card z-depth-2 dash-acc-card">
+                    <div class="bank-top acc-card-top"
+                         ng-style="acc.cardColor ? {'background': acc.cardColor} : {}"
+                         ng-class="!acc.cardColor ? getGradientClass(acc.bankName) : ''">
+                        <div class="acc-card-head">
+                            <div class="bank-logo" title="{{acc.type}}">
+                                <i class="material-icons">{{getTypeIcon(acc.type)}}</i>
+                            </div>
+                            <span class="acc-status">
+                                <span class="dot"></span>{{acc.isPinned ? 'Pinned' : acc.type}}
+                            </span>
+                        </div>
+                        <div class="bank-name truncate" title="{{acc.bankName}}">{{acc.bankName}}</div>
+                        <div class="acc-number truncate">{{formatAccNumber(acc.accountNumber)}}</div>
+                    </div>
+
+                    <div class="bank-body acc-card-body dash-acc-body">
+                        <div class="dash-acc-bal-row">
+                            <div>
+                                <div class="bal-label">Balance</div>
+                                <div class="bal">&#8369; {{acc.balance | number:2}}</div>
+                            </div>
+                            <span class="gold-chip dash-acc-qr-chip" ng-if="acc.hasQr" title="QR Code available">
+                                <i class="material-icons tiny">qr_code_2</i> QR
+                            </span>
+                        </div>
+                        <div class="dash-acc-footer">
+                            <span class="dash-acc-type-pill">{{acc.type}}</span>
+                            <a href="" class="gold-link dash-acc-view" ng-click="PageGo('Accounts')">
+                                Details <i class="material-icons tiny">chevron_right</i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clean Empty State when UserAccounts is empty -->
+        <div class="card-panel ngsb-card z-depth-1 dash-empty-card center-align" ng-if="UserAccounts.length == 0">
+            <div class="dash-empty-icon">
+                <i class="material-icons">account_balance_wallet</i>
+            </div>
+            <h5>No Linked Accounts Yet</h5>
+            <p class="grey-text text-darken-1 dash-empty-desc">
+                Link your GCash, Maya, E-Bank, or traditional bank accounts to view live balances, pinned cards, and portfolio insights here.
+            </p>
+            <a href="" class="waves-effect waves-light btn btn-gold" ng-click="PageGo('Accounts')">
+                <i class="material-icons left">add</i>Link Your First Account
+            </a>
+        </div>
+
+        <!-- ===== Recent Balance Activity & Portfolio Allocation ===== -->
+        <div class="section-title">
+            <i class="material-icons amber-text text-darken-2">history</i>
+            <h4>Activity &amp; Distribution</h4>
+            <div class="line"></div>
+        </div>
+
+        <div class="row">
+            <!-- Recent Balance Activity Card (Firestore users/{uid}/balanceLogs ready) -->
+            <div class="col s12 l8">
+                <div class="card-panel ngsb-card z-depth-1 dash-activity-card">
+                    <div class="dash-panel-head">
+                        <div class="card-head" style="margin-bottom:0;">
+                            <div class="icon-badge">
+                                <i class="material-icons">receipt_long</i>
+                            </div>
+                            <div>
+                                <h5>Recent Balance Activity</h5>
+                                <div class="dash-panel-sub">Synced with Firestore balance history</div>
+                            </div>
+                        </div>
+                        <span class="dark-chip">Balance Logs</span>
+                    </div>
+
+                    <!--
+                        BACKEND WIRING HOOK (Firestore: users/{uid}/balanceLogs)
+                        Bind $scope.BalanceLogs in controller.js (ordered by timestamp desc) with fields:
+                          - log.bankName (or log.accountName) : string
+                          - log.note                          : string (e.g. "Salary deposit", "Manual update")
+                          - log.previousBalance               : number
+                          - log.newBalance                    : number
+                          - log.delta (or newBalance - previousBalance) : number
+                          - log.timestamp                     : date / ISO string
+                    -->
+
+                    <!-- Live BalanceLogs List (renders automatically once $scope.BalanceLogs is populated) -->
+                    <ul class="dash-log-list" ng-if="BalanceLogs && BalanceLogs.length > 0">
+                        <li class="dash-log-item" ng-repeat="log in BalanceLogs | limitTo:8">
+                            <div class="dash-log-icon" ng-class="{'is-credit': (log.delta >= 0), 'is-debit': (log.delta < 0)}">
+                                <i class="material-icons">{{log.delta >= 0 ? 'south_west' : 'north_east'}}</i>
+                            </div>
+                            <div class="dash-log-main">
+                                <div class="dash-log-title">{{log.bankName || log.accountName || 'Account Update'}}</div>
+                                <div class="dash-log-note">
+                                    {{log.note || 'Manual balance update'}}
+                                    <span ng-if="log.timestamp"> &bull; {{log.timestamp | date:'MMM d, y h:mm a'}}</span>
+                                </div>
+                            </div>
+                            <div class="dash-log-amounts right-align">
+                                <div class="dash-log-delta" ng-class="{'green-text text-darken-2': (log.delta >= 0), 'red-text text-darken-2': (log.delta < 0)}">
+                                    {{log.delta >= 0 ? '+' : '-'}}&#8369; {{(log.delta >= 0 ? log.delta : -log.delta) | number:2}}
+                                </div>
+                                <div class="dash-log-newbal">Bal: &#8369; {{log.newBalance | number:2}}</div>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <!-- Styled Empty / Ready State when BalanceLogs is not yet loaded or empty -->
+                    <div class="dash-log-empty" ng-if="!BalanceLogs || BalanceLogs.length === 0">
+                        <i class="material-icons dash-log-empty-icon">timeline</i>
+                        <div class="dash-log-empty-title">No Recent Balance Logs Yet</div>
+                        <p class="dash-log-empty-desc">
+                            Whenever you update an account balance on Web or the NGSB Android app, each change and note from
+                            <code>users/{uid}/balanceLogs</code> will appear in this timeline.
+                        </p>
+                        <div class="dash-log-tags">
+                            <span class="gold-chip">Deposits &amp; Top-Ups</span>
+                            <span class="gold-chip">Manual Updates</span>
+                            <span class="gold-chip">Android Sync</span>
+                        </div>
+                        <div style="margin-top:14px;">
+                            <a href="" class="waves-effect btn btn-ghost dash-outline-btn" ng-click="PageGo('Accounts')">
+                                <i class="material-icons left">edit</i>Update Account Balances
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Distribution & Quick Sync Card -->
+            <div class="col s12 l4">
+                <div class="card-panel ngsb-card z-depth-1 dash-dist-card">
+                    <div class="card-head">
+                        <div class="icon-badge">
+                            <i class="material-icons">pie_chart</i>
+                        </div>
+                        <div>
+                            <h5>Account Mix</h5>
+                            <div class="dash-panel-sub">Distribution by type</div>
+                        </div>
+                    </div>
+
+                    <div class="dash-bar-group">
+                        <div class="dash-bar-meta">
+                            <span>E-Wallet</span>
+                            <strong>{{(UserAccounts | filter:{type:'E-Wallet'}:true).length}}</strong>
+                        </div>
+                        <div class="dash-bar-track">
+                            <div class="dash-bar-fill dash-fill-gold"
+                                 ng-style="{'width': (UserAccounts.length ? (((UserAccounts | filter:{type:'E-Wallet'}:true).length / UserAccounts.length) * 100) : 0) + '%'}"></div>
+                        </div>
+                    </div>
+
+                    <div class="dash-bar-group">
+                        <div class="dash-bar-meta">
+                            <span>E-Bank</span>
+                            <strong>{{(UserAccounts | filter:{type:'E-Bank'}:true).length}}</strong>
+                        </div>
+                        <div class="dash-bar-track">
+                            <div class="dash-bar-fill dash-fill-orange"
+                                 ng-style="{'width': (UserAccounts.length ? (((UserAccounts | filter:{type:'E-Bank'}:true).length / UserAccounts.length) * 100) : 0) + '%'}"></div>
+                        </div>
+                    </div>
+
+                    <div class="dash-bar-group">
+                        <div class="dash-bar-meta">
+                            <span>Traditional Bank</span>
+                            <strong>{{(UserAccounts | filter:{type:'Bank'}:true).length}}</strong>
+                        </div>
+                        <div class="dash-bar-track">
+                            <div class="dash-bar-fill dash-fill-dark"
+                                 ng-style="{'width': (UserAccounts.length ? (((UserAccounts | filter:{type:'Bank'}:true).length / UserAccounts.length) * 100) : 0) + '%'}"></div>
+                        </div>
+                    </div>
+
+                    <div class="dash-sync-box">
+                        <div class="dash-sync-title">
+                            <i class="material-icons tiny amber-text text-darken-2">cloud_done</i>
+                            <span>NGSB Cloud Sync</span>
+                        </div>
+                        <p class="dash-sync-desc">
+                            Your linked accounts, pinned order, and QR codes stay in sync with the NGSB Android app via Firebase Firestore.
+                        </p>
+                        <a href="" class="gold-link dash-manage-link" ng-click="PageGo('Settings')">
+                            <span>Configure Preferences</span>
+                            <i class="material-icons tiny">arrow_forward</i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<style>
+    /* ===== Dashboard Page-Specific Styles ===== */
+    .dash-total-box .dash-glass-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 4px;
+        color: #bdbdbd;
+        font-size: .88rem;
+    }
+
+    /* Quick-action overlapping lift card */
+    .dash-action-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 18px 24px !important;
+    }
+
+    .dash-action-info {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 220px;
+    }
+
+    .dash-action-badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+    }
+
+    .dash-eyebrow {
+        font-size: .75rem;
+        font-weight: 500;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #9e9e9e;
+    }
+
+    .dash-action-sub {
+        color: #424242;
+        font-size: .98rem;
+        margin-top: 2px;
+    }
+
+    .dash-action-buttons {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .dash-outline-btn {
+        border-color: rgba(255, 193, 7, .65) !important;
+        color: #6d4c00 !important;
+        background: #fffdf5 !important;
+        font-weight: 500;
+    }
+
+    .dash-outline-btn:hover {
+        background: #fff8e1 !important;
+        border-color: #ffc107 !important;
+    }
+
+    /* KPI Summary Row */
+    .dash-kpi-row {
+        display: flex;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+    }
+
+    .dash-kpi-row::after {
+        display: none;
+    }
+
+    .dash-kpi-col {
+        display: flex;
+        margin-left: 0 !important;
+        margin-bottom: 16px;
+    }
+
+    .dash-kpi-card {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        margin: 0;
+        padding: 20px 22px !important;
+    }
+
+    .dash-kpi-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
+
+    .dash-kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+    }
+
+    .dash-kpi-tag {
+        padding: 3px 12px;
+        font-size: .7rem;
+    }
+
+    .dash-kpi-chip {
+        margin: 0;
+        padding: 3px 12px;
+        font-size: .75rem;
+        font-weight: 500;
+    }
+
+    .dash-kpi-label {
+        font-size: .78rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #9e9e9e;
+    }
+
+    .dash-kpi-value {
+        font-size: 2.15rem;
+        font-weight: 600;
+        color: #212121;
+        line-height: 1.25;
+        margin: 4px 0 6px;
+    }
+
+    .dash-kpi-hint {
+        font-size: .84rem;
+        color: #757575;
+    }
+
+    /* Account Types Breakdown inside KPI tile */
+    .dash-type-list {
+        margin-top: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .dash-type-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: .88rem;
+        color: #424242;
+    }
+
+    .dash-type-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .dash-type-count {
+        font-weight: 600;
+        color: #212121;
+        background: #f5f5f5;
+        border-radius: 20px;
+        padding: 1px 10px;
+        font-size: .82rem;
+    }
+
+    .dash-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .dash-dot-gold { background: #ffc107; }
+    .dash-dot-orange { background: #ff9800; }
+    .dash-dot-dark { background: #2b2b2b; }
+
+    /* Section header with right link */
+    .dash-section-between {
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+
+    .dash-section-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .dash-manage-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: .92rem;
+        white-space: nowrap;
+    }
+
+    /* Pinned & Top Account Preview Cards */
+    .dash-acc-card {
+        margin-top: 0;
+        margin-bottom: 22px;
+    }
+
+    .dash-acc-body {
+        padding: 16px 20px 16px;
+    }
+
+    .dash-acc-bal-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .dash-acc-qr-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin: 2px 0 0;
+        padding: 3px 10px;
+        font-size: .78rem;
+        font-weight: 500;
+    }
+
+    .dash-acc-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .dash-acc-type-pill {
+        font-size: .75rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: #757575;
+    }
+
+    .dash-acc-view {
+        display: inline-flex;
+        align-items: center;
+        font-size: .85rem;
+    }
+
+    /* Empty State Card */
+    .dash-empty-card {
+        padding: 44px 24px !important;
+        margin-bottom: 20px;
+    }
+
+    .dash-empty-icon {
+        width: 68px;
+        height: 68px;
+        margin: 0 auto 14px;
+        border-radius: 18px;
+        background: #fff8e1;
+        border: 1px solid rgba(255, 193, 7, .45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #e09b00;
+    }
+
+    .dash-empty-icon i {
+        font-size: 34px;
+    }
+
+    .dash-empty-desc {
+        max-width: 480px;
+        margin: 8px auto 20px;
+    }
+
+    /* Recent Balance Activity Card */
+    .dash-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-bottom: 16px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .dash-panel-sub {
+        font-size: .82rem;
+        color: #9e9e9e;
+        margin-top: 2px;
+    }
+
+    .dash-log-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .dash-log-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 10px;
+        border-bottom: 1px solid #f0f0f0;
+        border-radius: 12px;
+        transition: background .2s ease;
+    }
+
+    .dash-log-item:last-child {
+        border-bottom: none;
+    }
+
+    .dash-log-item:hover {
+        background: #fffbea;
+    }
+
+    .dash-log-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: #f5f5f5;
+        color: #616161;
+    }
+
+    .dash-log-icon.is-credit {
+        background: rgba(0, 180, 100, .12);
+        color: #0b8a4f;
+    }
+
+    .dash-log-icon.is-debit {
+        background: rgba(229, 57, 53, .1);
+        color: #c62828;
+    }
+
+    .dash-log-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .dash-log-title {
+        font-weight: 500;
+        color: #212121;
+        font-size: .98rem;
+    }
+
+    .dash-log-note {
+        font-size: .83rem;
+        color: #757575;
+        margin-top: 2px;
+    }
+
+    .dash-log-delta {
+        font-weight: 600;
+        font-size: 1rem;
+        white-space: nowrap;
+    }
+
+    .dash-log-newbal {
+        font-size: .78rem;
+        color: #9e9e9e;
+        white-space: nowrap;
+    }
+
+    .dash-log-empty {
+        text-align: center;
+        padding: 28px 18px;
+        border: 2px dashed #e0e0e0;
+        border-radius: 16px;
+        background: #fafafa;
+    }
+
+    .dash-log-empty-icon {
+        font-size: 2.6rem;
+        color: #ffc107;
+    }
+
+    .dash-log-empty-title {
+        font-size: 1.05rem;
+        font-weight: 500;
+        color: #212121;
+        margin-top: 6px;
+    }
+
+    .dash-log-empty-desc {
+        max-width: 480px;
+        margin: 8px auto 14px;
+        font-size: .9rem;
+        color: #757575;
+    }
+
+    .dash-log-empty-desc code {
+        background: #fff8e1;
+        color: #6d4c00;
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-size: .82rem;
+    }
+
+    .dash-log-tags .gold-chip {
+        font-size: .8rem;
+        padding: 3px 12px;
+        margin: 3px;
+    }
+
+    /* Distribution & Cloud Sync Card */
+    .dash-bar-group {
+        margin-bottom: 14px;
+    }
+
+    .dash-bar-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: .88rem;
+        color: #424242;
+        margin-bottom: 6px;
+    }
+
+    .dash-bar-track {
+        height: 8px;
+        border-radius: 30px;
+        background: #eeeeee;
+        overflow: hidden;
+    }
+
+    .dash-bar-fill {
+        height: 100%;
+        border-radius: 30px;
+        transition: width .4s ease;
+        min-width: 0;
+    }
+
+    .dash-fill-gold { background: linear-gradient(90deg, #ffc107, #ffd54f); }
+    .dash-fill-orange { background: linear-gradient(90deg, #ff9800, #ffb74d); }
+    .dash-fill-dark { background: linear-gradient(90deg, #1a1a1a, #3d3320); }
+
+    .dash-sync-box {
+        margin-top: 22px;
+        padding: 16px;
+        border-radius: 16px;
+        background: #fffdf5;
+        border: 1px solid rgba(255, 193, 7, .4);
+    }
+
+    .dash-sync-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+        color: #212121;
+        font-size: .92rem;
+    }
+
+    .dash-sync-desc {
+        margin: 6px 0 10px;
+        font-size: .84rem;
+        color: #757575;
+        line-height: 1.45;
+    }
+
+    @@media (max-width: 600px) {
+        .dash-action-strip {
+            padding: 16px !important;
+        }
+        .dash-action-buttons {
+            width: 100%;
+        }
+        .dash-action-buttons .btn {
+            flex: 1 1 auto;
+            text-align: center;
+        }
+        .dash-log-item {
+            flex-wrap: wrap;
+        }
+        .dash-log-amounts {
+            width: 100%;
+            text-align: left !important;
+            padding-left: 54px;
+        }
+    }
+</style>

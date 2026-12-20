@@ -2,80 +2,74 @@
     Layout = "~/Views/Shared/_NGSBMainLayout.cshtml";
 }
 
-<main class="section">
-    <div class="container">
-
-        <div class="section center-align">
-            <h3 class="light grey-text text-darken-4">Contact Us</h3>
-            <p class="flow-text grey-text text-darken-1">
-                Get in touch(or not,  with us for inquiries, feedback, or collaborations.
-            </p>
-            <div class="divider"></div>
+<main>
+    <section class="ngsb-hero">
+        <div class="container">
+            <div class="hero-sub" style="margin-top:10px;">Get in Touch</div>
+            <h3 class="hero-title">Contact Us</h3>
+            <p class="hero-desc">Get in touch (or not) with us for inquiries, feedback, or collaborations.</p>
         </div>
+    </section>
 
+    <div class="container">
         <div class="row">
             <!-- Contact Information Card -->
             <div class="col s12 m7">
-                <div class="card-panel z-depth-1 hoverable">
-                    <div class="valign-wrapper">
-                        <i class="material-icons medium grey-text text-darken-3">contacts</i>
-                        <h5 class="grey-text text-darken-4" style="margin-left: 10px;">Contact Details</h5>
+                <div class="card-panel ngsb-card lift-card z-depth-3" style="animation-delay:.05s">
+                    <div class="card-head">
+                        <div class="icon-badge"><i class="material-icons">contacts</i></div>
+                        <h5>Contact Details</h5>
                     </div>
 
-                    <ul class="collection with-header">
-                        <li class="collection-item avatar valign-wrapper">
-                            <i class="material-icons circle grey darken-4">person</i>
-                            <span class="title grey-text text-darken-2"><strong>Contact Name:</strong></span>
-                            <p class="grey-text text-darken-1">&nbsp;Leonard Reforma</p>
-                        </li>
-                        <li class="collection-item avatar valign-wrapper">
-                            <i class="material-icons circle grey darken-4">email</i>
-                            <span class="title grey-text text-darken-2"><strong>Email Address:</strong></span>
-                            <p class="grey-text text-darken-1">&nbsp;leonard.reforma.cics@ust.edu.ph</p>
-                        </li>
-                        <li class="collection-item avatar valign-wrapper">
-                            <i class="material-icons circle grey darken-4">phone</i>
-                            <span class="title grey-text text-darken-2"><strong>Phone Number:</strong></span>
-                            <p class="grey-text text-darken-1">&nbsp;+63 998 391 1866</p>
-                        </li>
-                        <li class="collection-item avatar valign-wrapper">
-                            <i class="material-icons circle grey darken-4">location_on</i>
-                            <span class="title grey-text text-darken-2"><strong>Address:</strong></span>
-                            <p class="grey-text text-darken-1">&nbsp;Manila City.</p>
-                        </li>
-                    </ul>
+                    <div class="contact-row">
+                        <div class="icon-badge" style="width:42px;height:42px;border-radius:12px;"><i class="material-icons">person</i></div>
+                        <div><div class="lbl">Contact Name</div><div class="val">Leonard Reforma</div></div>
+                    </div>
+                    <div class="contact-row">
+                        <div class="icon-badge" style="width:42px;height:42px;border-radius:12px;"><i class="material-icons">email</i></div>
+                        <div><div class="lbl">Email Address</div><div class="val">leonard.reforma.cics@ust.edu.ph</div></div>
+                    </div>
+                    <div class="contact-row">
+                        <div class="icon-badge" style="width:42px;height:42px;border-radius:12px;"><i class="material-icons">phone</i></div>
+                        <div><div class="lbl">Phone Number</div><div class="val">+63 998 391 1866</div></div>
+                    </div>
+                    <div class="contact-row">
+                        <div class="icon-badge" style="width:42px;height:42px;border-radius:12px;"><i class="material-icons">location_on</i></div>
+                        <div><div class="lbl">Address</div><div class="val">Manila City.</div></div>
+                    </div>
                 </div>
             </div>
 
             <div class="col s12 m5">
-                <div class="card-panel z-depth-1 hoverable center-align">
-                    <div class="valign-wrapper" style="justify-content: center;">
-                        <i class="material-icons medium grey-text text-darken-3">share</i>
-                        <h5 class="grey-text text-darken-4" style="margin-left: 10px;">Social Media</h5>
+                <div class="card-panel ngsb-card lift-card z-depth-3" style="animation-delay:.15s">
+                    <div class="card-head">
+                        <div class="icon-badge"><i class="material-icons">share</i></div>
+                        <h5>Social Media</h5>
                     </div>
-                    <p class="grey-text text-darken-1">
-                        Connect and view project repositories
-                    </p>
+                    <p class="grey-text text-darken-1">Connect and view project repositories</p>
 
-                    <div class="collection" style="margin-top: 20px;">
-                        <!-- GitHub -->
-                        <a href="https://github.com/PixelKawaii" target="_blank" class="collection-item avatar left-align grey-text text-darken-3 waves-effect">
-                            <img src="~/Content/Image/Github.png" alt="GitHub" class="circle">
-                            <span class="title"><strong>GitHub</strong></span>
-                            <p class="grey-text text-darken-1">https://github.com/PixelKawaii</p>
-                        </a>
+                    <!-- GitHub -->
+                    <a href="https://github.com/PixelKawaii" target="_blank" class="social-link">
+                        <img src="~/Content/Image/Github.png" alt="GitHub">
+                        <div>
+                            <strong>GitHub</strong>
+                            <div class="url">https://github.com/PixelKawaii</div>
+                        </div>
+                        <i class="material-icons arrow">open_in_new</i>
+                    </a>
 
-                        <!-- LinkedIn -->
-                        <a href="https://www.linkedin.com/in/leonardoreforma/" target="_blank" class="collection-item avatar left-align grey-text text-darken-3 waves-effect">
-                            <img src="~/Content/Image/LI-In-Bug.png" alt="LinkedIn" class="circle">
-                            <span class="title"><strong>LinkedIn</strong></span>
-                            <p class="grey-text text-darken-1">https://www.linkedin.com/in/leonardoreforma/;</p>
-                        </a>
-                    </div>
+                    <!-- LinkedIn -->
+                    <a href="https://www.linkedin.com/in/leonardoreforma/" target="_blank" class="social-link">
+                        <img src="~/Content/Image/LI-In-Bug.png" alt="LinkedIn">
+                        <div>
+                            <strong>LinkedIn</strong>
+                            <div class="url">https://www.linkedin.com/in/leonardoreforma/</div>
+                        </div>
+                        <i class="material-icons arrow">open_in_new</i>
+                    </a>
                 </div>
             </div>
         </div>
-
     </div>
 </main>
 

@@ -5,6 +5,8 @@ using System.Web;
 using System.Web.Mvc;
 using System.Web.Optimization;
 using System.Web.Routing;
+using System.Configuration;
+using System.Web.Hosting;
 
 namespace NGSB
 {
@@ -16,6 +18,14 @@ namespace NGSB
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
+
+            string keyPath = HostingEnvironment.MapPath(
+                ConfigurationManager.AppSettings["FirebaseKeyPath"]
+            );
+            string projectId = ConfigurationManager.AppSettings["FirebaseProjectId"];
+
+            Environment.SetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS", keyPath);
+            Environment.SetEnvironmentVariable("FirebaseProjectID", projectId);
         }
     }
 }

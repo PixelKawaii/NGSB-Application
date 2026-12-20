@@ -363,3 +363,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Project-specific ignores
+/NGSB_V1/Website_Plan.md
+/NGSB_V1/GEMINI.md
+/NGSB_V1/App_Data/*.json

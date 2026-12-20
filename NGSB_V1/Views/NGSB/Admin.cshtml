@@ -2,87 +2,291 @@
     Layout = "~/Views/Shared/_NGSBLayout.cshtml";
 }
 
-<div class="right ">
-    <a href="/NGSB/Login" class="valign-wrapper grey-text text-darken-3">
-        <i class="material-icons" style="margin-right: 5px;">exit_to_app</i>
-        <span>Logout</span>
-    </a>
-
-</div>
-
-
-<div class="row" style="margin:10%">
-
-    <div class="row">
-        <div class="input-field col s12 m6 l4">
-            <i class="material-icons prefix">person_outline</i>
-            <input id="icon_prefix" type="text" class="validate" ng-model="txtFirstName">
-            <label for="icon_prefix">First Name *</label>
-        </div>
-        <div class="input-field col s12 m6 l4">
-            <i class="material-icons prefix">person_outline</i>
-            <input id="icon_prefix" type="text" class="validate" ng-model="txtLastName">
-            <label for="icon_prefix">Last Name *</label>
-        </div>
-        <div class="input-field col s12 m6 l4">
-            <i class="material-icons prefix">person_outline</i>
-            <input id="icon_prefix" type="text" class="validate" ng-model="txtContact">
-            <label for="icon_prefix">Contact *</label>
-        </div>
-    </div>
-    <div class="row">
-        <div class="input-field col s12 m6 l6">
-            <i class="material-icons prefix">email</i>
-            <input id="icon_prefix" type="text" class="validate" ng-model="txtEmail">
-            <label for="icon_prefix">Email *</label>
-        </div>
-        <div class="input-field col s12 m6 l6">
-            <i class="material-icons prefix">lock_outline</i>
-            <input id="icon_prefix" type="text" class="validate" ng-model="txtPassword">
-            <label for="icon_prefix">Password *</label>
-        </div>
-    </div>
-    <div class="col s12 m12 l12 center-align">
-        <a class="waves-effect waves-light btn-small btn #42a5f5 blue lighten-1 " ng-click="RegisterAccount()"><i class="material-icons left">add_circle</i>Submit</a>
-    </div>
-</div>
-
-    <div class="row" style="margin:10%">
-        <div class="row" style="margin-top: 30px;">
-            <div class="col s12">
-                <table class="highlight centered responsive-table striped z-depth-1">
-                    <thead class="blue lighten-5">
-                        <tr>
-                            <th>#</th>
-                            <th>First Name</th>
-                            <th>Last Name</th>
-                            <th>Email</th>
-                            <th>Contact</th>
-                            <th>Password</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr ng-repeat="user in AccountArray">
-                            <td>{{$index + 1}}</td>
-                            <td>{{user.FirstName}}</td>
-                            <td>{{user.LastName}}</td>
-                            <td>{{user.Email}}</td>
-                            <td>{{user.Contact}}</td>
-                            <td>{{user.Password}}</td>
-                            <td>
-                                <a class="waves-effect waves-light btn-small orange darken-1" ng-click="editFuncAccount($index)">
-                                    <i class="material-icons left">edit</i>Update
-                                </a>
-                                <a class="waves-effect waves-light btn-small red darken-1" ng-click="delFuncAccount($index)">
-                                    <i class="material-icons left">delete</i>Delete
-                                </a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+<main>
+    <!-- ===== Hero Section ===== -->
+    <section class="ngsb-hero">
+        <div class="container">
+            <div class="admin-top">
+                <div>
+                    <div class="hero-sub">New Gold Standard Bank System Portal</div>
+                    <h3 class="hero-title">Admin Dashboard</h3>
+                    <p class="hero-desc" style="margin:0;">Infrastructure telemetry, system analytics, and administrative management portal.</p>
+                </div>
+                <div class="admin-nav-links">
+                    <a href="" ng-click="PageGo('Admin')" class="admin-nav-btn">
+                        <i class="material-icons">dashboard</i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="" ng-click="PageGo('Admin_cms')" class="admin-nav-btn">
+                        <i class="material-icons">web</i>
+                        <span>CMS</span>
+                    </a>
+                    <a href="" ng-click="PageGo('Login')" class="admin-logout">
+                        <i class="material-icons">exit_to_app</i>
+                        <span>Logout</span>
+                    </a>
+                </div>
             </div>
         </div>
-    </div>
+    </section>
 
-</div>
+    <div class="container">
+        <!-- ===== Top Lift Notice ===== -->
+        <div class="card-panel lift-card z-depth-3" style="margin-top:-35px; border-radius:18px; border-left:6px solid #ffc107;">
+            <div class="valign-wrapper" style="gap:16px; flex-wrap:wrap; justify-content:space-between;">
+                <div class="valign-wrapper" style="gap:14px;">
+                    <i class="material-icons amber-text" style="font-size:2.4rem;">dashboard</i>
+                    <div>
+                        <div style="font-size:1.15rem; font-weight:500; color:#212121;">Administrative Control Hub</div>
+                        <p class="grey-text text-darken-1" style="margin:2px 0 0; font-size:.9rem;">
+                            Live infrastructure status, telemetry containers, and user audit metrics are structured below.
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    <a href="/NGSB/Admin_cms" class="waves-effect waves-light btn btn-gold btn-small" style="border-radius:30px; text-transform:none;">
+                        <i class="material-icons left">web</i>Manage Website CMS
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 1: Summary Cards Containers ===== -->
+        <div class="section-title" style="margin-top:40px;">
+            <i class="material-icons amber-text text-darken-2">insights</i>
+            <h4>Activity & Account Summaries</h4>
+            <div class="line"></div>
+        </div>
+        <!-- ===== SECTION 1: 3 Live Summary Cards ===== -->
+        <div class="row">
+            <!-- Card 1: Total Registered Users -->
+            <div class="col s12 m12 l4">
+                <div class="card-panel ngsb-card z-depth-1" style="border-radius:18px; padding:22px;">
+                    <div class="admin-card-head-bar">
+                        <div class="valign-wrapper" style="gap:10px;">
+                            <div class="icon-badge"><i class="material-icons">people</i></div>
+                            <div>
+                                <h6 style="margin:0; font-weight:500; color:#212121;">Total Users</h6>
+                                <span class="grey-text" style="font-size:.78rem;">Firebase Auth &amp; Firestore</span>
+                            </div>
+                        </div>
+                        <span class="admin-meta-pill">Users</span>
+                    </div>
+                    <div style="padding: 24px 0 10px; text-align: center;">
+                        <h3 style="margin:0; font-weight:700; color:#ffb300; font-size:2.8rem;">
+                            {{ AdminCards.TotalUsers || 0 }}
+                        </h3>
+                        <p class="grey-text text-darken-1" style="margin:6px 0 0; font-size:.85rem;">
+                            Registered Profiles Synced with Android
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Total Linked Accounts -->
+            <div class="col s12 m12 l4">
+                <div class="card-panel ngsb-card z-depth-1" style="border-radius:18px; padding:22px;">
+                    <div class="admin-card-head-bar">
+                        <div class="valign-wrapper" style="gap:10px;">
+                            <div class="icon-badge"><i class="material-icons">account_balance_wallet</i></div>
+                            <div>
+                                <h6 style="margin:0; font-weight:500; color:#212121;">Linked Accounts</h6>
+                                <span class="grey-text" style="font-size:.78rem;">Banks, E-Banks &amp; E-Wallets</span>
+                            </div>
+                        </div>
+                        <span class="admin-meta-pill">Wallets</span>
+                    </div>
+                    <div style="padding: 24px 0 10px; text-align: center;">
+                        <h3 style="margin:0; font-weight:700; color:#ffb300; font-size:2.8rem;">
+                            {{ AdminCards.TotalAccounts || 0 }}
+                        </h3>
+                        <p class="grey-text text-darken-1" style="margin:6px 0 0; font-size:.85rem;">
+                            {{ AdminCards.AccountsWithQr || 0 }} cards have QR codes uploaded
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Estimated Firestore Storage (1 GB Spark Tier) -->
+            <div class="col s12 m12 l4">
+                <div class="card-panel ngsb-card z-depth-1" style="border-radius:18px; padding:22px;">
+                    <div class="admin-card-head-bar">
+                        <div class="valign-wrapper" style="gap:10px;">
+                            <div class="icon-badge"><i class="material-icons">cloud_queue</i></div>
+                            <div>
+                                <h6 style="margin:0; font-weight:500; color:#212121;">Firestore Storage</h6>
+                                <span class="grey-text" style="font-size:.78rem;">Est. usage of 1 GB Spark tier</span>
+                            </div>
+                        </div>
+                        <span class="admin-meta-pill pill-live">Cloud</span>
+                    </div>
+                    <div style="padding: 24px 0 10px; text-align: center;">
+                        <h3 style="margin:0; font-weight:700; color:#4caf50; font-size:2.4rem;">
+                            {{ AdminCards.StorageUsedKB || 0 }} KB
+                        </h3>
+                        <p class="grey-text text-darken-1" style="margin:6px 0 0; font-size:.85rem;">
+                            {{ AdminCards.StorageUsedMB || 0 }} MB used &bull; {{ AdminCards.StorageFreePercent || 100 }}% free
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 2: 2 Wide Graphs (Chart.js / angular-chart.js) ===== -->
+        <div class="section-title" style="margin-top:40px;">
+            <i class="material-icons amber-text text-darken-2">show_chart</i>
+            <h4>Platform Analytics &amp; Breakdown</h4>
+            <div class="line"></div>
+        </div>
+
+        <div class="row">
+            <!-- Graph 1: Accounts by Type (Doughnut) -->
+            <div class="col s12 l6">
+                <div class="card-panel ngsb-card z-depth-2" style="border-radius:18px; padding:24px;">
+                    <div class="admin-card-head-bar">
+                        <div class="valign-wrapper" style="gap:12px;">
+                            <div class="icon-badge"><i class="material-icons">donut_large</i></div>
+                            <div>
+                                <h5 style="margin:0; font-weight:400; color:#212121; font-size:1.2rem;">Accounts by Type</h5>
+                                <span class="grey-text text-darken-1" style="font-size:.82rem;">Distribution of E-Wallets, E-Banks &amp; Traditional Banks</span>
+                            </div>
+                        </div>
+                        <span class="admin-meta-pill pill-live">Doughnut</span>
+                    </div>
+                    <div style="height:280px; position:relative; margin-top:16px;">
+                        <canvas id="typeDoughnutChart" class="chart chart-doughnut"
+                                chart-data="typeChartData"
+                                chart-labels="typeChartLabels"
+                                chart-colors="typeChartColors"
+                                chart-options="typeChartOptions">
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graph 2: Top Linked Banks / Wallets (Bar) -->
+            <div class="col s12 l6">
+                <div class="card-panel ngsb-card z-depth-2" style="border-radius:18px; padding:24px;">
+                    <div class="admin-card-head-bar">
+                        <div class="valign-wrapper" style="gap:12px;">
+                            <div class="icon-badge"><i class="material-icons">bar_chart</i></div>
+                            <div>
+                                <h5 style="margin:0; font-weight:400; color:#212121; font-size:1.2rem;">Top Linked Banks &amp; Wallets</h5>
+                                <span class="grey-text text-darken-1" style="font-size:.82rem;">Most popular financial institutions across all users</span>
+                            </div>
+                        </div>
+                        <span class="admin-meta-pill">Bar Chart</span>
+                    </div>
+                    <div style="height:280px; position:relative; margin-top:16px;">
+                        <canvas id="bankBarChart" class="chart chart-bar"
+                                chart-data="bankChartData"
+                                chart-labels="bankChartLabels"
+                                chart-colors="bankChartColors"
+                                chart-options="bankChartOptions">
+                        </canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 3: Privacy-Safe Telemetry & Product DataTables ===== -->
+        <div class="section-title" style="margin-top:40px;">
+            <i class="material-icons amber-text text-darken-2">table_chart</i>
+            <h4>System Telemetry &amp; Adoption Tables</h4>
+            <div class="line"></div>
+        </div>
+
+        <!-- Table 1: Firestore Collection Storage & Health -->
+        <div class="row">
+            <div class="col s12">
+                <div class="card-panel ngsb-card z-depth-2" style="border-radius:18px; padding:24px;">
+                    <div class="admin-card-head-bar" style="margin-bottom:18px;">
+                        <div class="valign-wrapper" style="gap:12px;">
+                            <div class="icon-badge"><i class="material-icons">storage</i></div>
+                            <div>
+                                <h5 style="margin:0; font-weight:400; color:#212121; font-size:1.25rem;">Firestore Collection Storage &amp; Health</h5>
+                                <span class="grey-text text-darken-1" style="font-size:.85rem;">Estimated storage footprint per collection against the 1 GB Spark tier (no user PII)</span>
+                            </div>
+                        </div>
+                        <span class="admin-meta-pill pill-live">System Health</span>
+                    </div>
+
+                    <div style="overflow-x:auto;">
+                        <table id="adminStorageTable" class="display stripe hover" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th>Collection</th>
+                                    <th>Documents</th>
+                                    <th>Est. Size (KB)</th>
+                                    <th>% of Used Storage</th>
+                                    <th>% of 1 GB Limit</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="row in AdminStorageTable">
+                                    <td><code>{{row.collection}}</code></td>
+                                    <td>{{row.docCount}}</td>
+                                    <td><strong>{{row.sizeKB | number:2}} KB</strong></td>
+                                    <td>{{row.shareOfUsedPercent}}%</td>
+                                    <td>{{row.limitPercent}}%</td>
+                                    <td>
+                                        <span ng-class="row.status === 'Healthy' ? 'green-text text-darken-2' : 'amber-text text-darken-3'">
+                                            <strong>{{row.status}}</strong>
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table 2: Anonymized Bank & Wallet Adoption Summary -->
+        <div class="row">
+            <div class="col s12">
+                <div class="card-panel ngsb-card z-depth-2" style="border-radius:18px; padding:24px;">
+                    <div class="admin-card-head-bar" style="margin-bottom:18px;">
+                        <div class="valign-wrapper" style="gap:12px;">
+                            <div class="icon-badge"><i class="material-icons">account_balance</i></div>
+                            <div>
+                                <h5 style="margin:0; font-weight:400; color:#212121; font-size:1.25rem;">Bank &amp; E-Wallet Adoption Summary</h5>
+                                <span class="grey-text text-darken-1" style="font-size:.85rem;">Aggregated institution usage &amp; QR adoption rates across all accounts (anonymized)</span>
+                            </div>
+                        </div>
+                        <span class="admin-meta-pill">Product Analytics</span>
+                    </div>
+
+                    <div style="overflow-x:auto;">
+                        <table id="adminBanksTable" class="display stripe hover" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th>Bank / Wallet</th>
+                                    <th>Primary Type</th>
+                                    <th>Linked Cards</th>
+                                    <th>QR-Enabled Cards</th>
+                                    <th>QR Adoption %</th>
+                                    <th>Platform Share %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="b in AdminBanksTable">
+                                    <td><strong>{{b.bankName}}</strong></td>
+                                    <td>{{b.primaryType}}</td>
+                                    <td>{{b.linkedCards}}</td>
+                                    <td>{{b.qrEnabledCards}}</td>
+                                    <td>{{b.qrAdoptionPercent}}%</td>
+                                    <td>{{b.platformSharePercent}}%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</main>
+

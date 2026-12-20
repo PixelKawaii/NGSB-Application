@@ -2,25 +2,22 @@
     Layout = "~/Views/Shared/_NGSBLayout.cshtml";
 }
 
-<div class="navbar-fixed">
-    <nav class="transparent z-depth-0">
-        <div class="nav-wrapper">
-            <a href="/" class="brand-logo left">
-                <img src="~/Content/Image/WebLogo.png" alt="Logo" style="height: 45px; margin-top: 10px; margin-left: 20px;">
-            </a>
-        </div>
-    </nav>
-</div>
-
-<main class="valign-wrapper" style="min-height: 80vh;">
+<main class="auth-wrap">
+    <div class="auth-bg"></div>
     <div class="container">
-        <div class="row">
+        <div class="row" style="margin-bottom:0;">
             <div class="col s12 m8 offset-m2 l6 offset-l3 xl4 offset-xl4">
-                <div class="card-panel">
-                    <h4 class="center-align light grey-text text-darken-3">Log In</h4>
+                <div class="auth-brand">
+                    <a href="/"><img src="~/Content/Image/WebLogo.png" alt="Logo"></a>
+                    <div class="hero-sub">New Gold Standard Bank</div>
+                </div>
+
+                <div class="card-panel auth-card z-depth-3">
+                    <h4 class="center-align">Log In</h4>
+                    <p class="center-align grey-text">Welcome back! Please sign in to continue.</p>
 
                     <form action="#" method="post">
-                        <div class="row">
+                        <div class="row" style="margin-bottom:0;">
                             <div class="input-field col s12">
                                 <i class="material-icons prefix">email</i>
                                 <input id="email" type="email" class="validate" required ng-model="txtEmail">
@@ -40,14 +37,14 @@
                         </div>
 
                         <div class="row">
-                            <div class="col s6">
-                                <button class="btn waves-effect waves-light grey darken-4 col s12" type="reset" ng-click="Clear()">
+                            <div class="col s5">
+                                <button class="btn btn-ghost waves-effect" type="reset" ng-click="Clear()">
                                     Clear
                                 </button>
                             </div>
-                            <div class="col s6">
-                                <button class="btn waves-effect waves-light grey darken-4 col s12" type="button" name="action" ng-click="Login()">
-                                    Log In
+                            <div class="col s7">
+                                <button class="btn btn-gold waves-effect waves-light" type="button" name="action" ng-click="Login()">
+                                    Log In<i class="material-icons right">arrow_forward</i>
                                 </button>
                             </div>
                         </div>
@@ -55,7 +52,7 @@
                         <div class="row center-align">
                             <div class="col s12">
                                 <span class="grey-text text-darken-1">Don't have an account?</span>
-                                <a href="/NGSB/Register" class="grey-text text-darken-4">Register here</a>
+                                <a href="" ng-click="PageGo('Register')" class="gold-link">Register here</a>
                             </div>
                         </div>
                     </form>

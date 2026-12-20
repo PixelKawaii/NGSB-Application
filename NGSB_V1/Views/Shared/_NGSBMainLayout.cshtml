@@ -4,27 +4,28 @@
 
 <header>
     <div class="navbar-fixed">
-        <nav class="white z-depth-1">
+        <nav class="ngsb-nav">
             <div class="nav-wrapper">
-                <a href="/NGSB/Home" class="brand-logo left">
-                    <img src="~/Content/Image/WebLogo.png" alt="Logo" style="height: 45px; margin-top: 10px; margin-left: 20px;">
+                <a href="/NGSB/Home" ng-click="PageGo('Home')" class="brand-logo left">
+                    <img src="~/Content/Image/WebLogo.png" alt="Logo">
                 </a>
 
-                <a href="#" data-target="mobile-menu" class="sidenav-trigger right grey-text text-darken-3">
+                <a href="#" data-target="mobile-menu" class="sidenav-trigger right">
                     <i class="material-icons">menu</i>
                 </a>
 
-                <ul class="left hide-on-med-and-down" style="margin-left: 280px;">
-                    <li><a href="/NGSB/Home" class="grey-text text-darken-1">Home</a></li>
-                    <li><a href="/NGSB/Accounts" class="grey-text text-darken-1">Accounts</a></li>
-                    <li><a href="/NGSB/About" class="grey-text text-darken-1">About</a></li>
-                    <li><a href="/NGSB/Contact" class="grey-text text-darken-1">Contact</a></li>
+                <ul class="left hide-on-med-and-down" style="margin-left: 210px;">
+                    <li><a href="/NGSB/Home" ng-click="PageGo('Home')">Home</a></li>
+                    <li><a href="/NGSB/Dashboard" ng-click="PageGo('Dashboard')">Dashboard</a></li>
+                    <li><a href="/NGSB/Accounts" ng-click="PageGo('Accounts')">Accounts</a></li>
+                    <li><a href="/NGSB/Contacts" ng-click="PageGo('Contacts')">Contacts</a></li>
+                    <li><a href="/NGSB/Settings" ng-click="PageGo('Settings')">Settings</a></li>
                 </ul>
 
                 <ul class="right hide-on-med-and-down">
                     <li>
-                        <a href="/NGSB/Login" class="valign-wrapper grey-text text-darken-3">
-                            <i class="material-icons" style="margin-right: 5px;">exit_to_app</i>
+                        <a href="/NGSB/Login" ng-click="PageGo('Login')" class="btn-logout">
+                            <i class="material-icons">exit_to_app</i>
                             <span>Logout</span>
                         </a>
                     </li>
@@ -35,18 +36,18 @@
 
     <ul class="sidenav" id="mobile-menu">
         <li>
-            <div class="user-view">
-                <a href="#"><img class="circle" src="https://via.placeholder.com/60" alt="Profile"></a>
-                <a href="#"><span class="black-text name">My Account</span></a>
+            <div class="user-view ngsb-user">
+                <img src="~/Content/Image/WebLogo.png" alt="Logo">
+                <span class="name" style="display:block; margin-top:12px;">My Account</span>
             </div>
         </li>
+        <li><a href="/NGSB/Home" ng-click="PageGo('Home')" class="waves-effect"><i class="material-icons">home</i>Home</a></li>
+        <li><a href="/NGSB/Dashboard" ng-click="PageGo('Dashboard')" class="waves-effect"><i class="material-icons">dashboard</i>Dashboard</a></li>
+        <li><a href="/NGSB/Accounts" ng-click="PageGo('Accounts')" class="waves-effect"><i class="material-icons">account_balance_wallet</i>Accounts</a></li>
+        <li><a href="/NGSB/Contacts" ng-click="PageGo('Contacts')" class="waves-effect"><i class="material-icons">contacts</i>Contacts</a></li>
+        <li><a href="/NGSB/Settings" ng-click="PageGo('Settings')" class="waves-effect"><i class="material-icons">settings</i>Settings</a></li>
         <li><div class="divider"></div></li>
-        <li><a href="/NGSB/Home" class="waves-effect">Home</a></li>
-        <li><a href="/NGSB/Accounts" class="waves-effect">Accounts</a></li>
-        <li><a href="/NGSB/About" class="waves-effect">About</a></li>
-        <li><a href="/NGSB/Contact" class="waves-effect">Contact</a></li>
-        <li><div class="divider"></div></li>
-        <li><a href="/NGSB/Login" class="waves-effect">Logout</a></li>
+        <li><a href="/NGSB/Login" ng-click="PageGo('Login')" class="waves-effect"><i class="material-icons">exit_to_app</i>Logout</a></li>
     </ul>
 </header>
 

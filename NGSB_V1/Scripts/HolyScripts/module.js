@@ -1,1 +1,1 @@
-var app = angular.module("NGSBModule", []);
+var app = angular.module("NGSBModule", ['chart.js']);
