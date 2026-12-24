@@ -3,21 +3,34 @@
 }
 
 <main>
+    <!-- Active CMS Announcements Banner -->
+    <div ng-repeat="a in PublicCms.announcements"
+         style="padding:12px 20px; text-align:center; font-size:.95rem;"
+         ng-style="{
+       'background': a.alert_type === 'danger' ? '#ffebee' : (a.alert_type === 'warning' ? '#fff8e1' : '#e3f2fd'),
+       'color': a.alert_type === 'danger' ? '#b71c1c' : (a.alert_type === 'warning' ? '#6d4c00' : '#0d47a1'),
+       'border-bottom': '1px solid rgba(0,0,0,.08)'
+     }">
+        <strong><i class="material-icons tiny" style="vertical-align:middle;">campaign</i> {{a.title}}:</strong> {{a.message}}
+    </div>
     <section class="ngsb-hero">
         <div class="container">
             <div class="row valign-wrapper" style="margin-bottom:0; flex-wrap:wrap;">
                 <div class="col s12 m7">
                     <div class="hero-sub" style="margin-top:10px;">New Gold Standard Bank</div>
                     <h3 class="hero-title">
-                        @ViewBag.WelcomeMessage<br />@ViewBag.WelcomeMessage2
+                        {{PublicCms.hero.length ? PublicCms.hero[0].heading : '@ViewBag.WelcomeMessage @ViewBag.WelcomeMessage2'}}
                     </h3>
-                    <p class="hero-desc">Your wallets and banks, all in one place. <i class="material-icons tiny amber-text">auto_awesome</i></p>
+                    <p class="hero-desc">
+                        {{PublicCms.hero.length ? PublicCms.hero[0].subtitle : 'Your wallets and banks, all in one place.'}}
+                        <i class="material-icons tiny amber-text">auto_awesome</i>
+                    </p>
                 </div>
                 <div class="col s12 m5">
                     <div class="glass-box">
                         <div class="label"><i class="material-icons tiny">account_balance_wallet</i> Balance</div>
                         <div class="amount">&#8369; {{getTotalBalance() | number:2}}</div>
-                        <div class="grey-text text-lighten-1" style="font-size:.85rem;"><i class="material-icons tiny">sync</i> Last Sync: May 12, 2026</div>
+                        <div class="grey-text text-lighten-1" style="font-size:.85rem;"><i class="material-icons tiny">sync</i> Synced with NGSB Android</div>
                     </div>
                 </div>
             </div>

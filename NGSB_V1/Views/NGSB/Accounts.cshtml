@@ -30,8 +30,8 @@
             <div class="row valign-wrapper" style="margin:0;">
                 <div class="col s2 m1 center-align"><i class="material-icons big-quote">format_quote</i></div>
                 <div class="col s10 m11">
-                    <p class="quote-text" id="quoteText">"Do not save what is left after spending, but spend what is left after saving."</p>
-                    <div class="quote-author" id="quoteAuthor">— Warren Buffett</div>
+                    <p class="quote-text" id="quoteText">"{{PublicCms.quotes.length ? PublicCms.quotes[0].quote : 'Do not save what is left after spending, but spend what is left after saving.'}}"</p>
+                    <div class="quote-author" id="quoteAuthor">&mdash; {{PublicCms.quotes.length ? PublicCms.quotes[0].author : 'Warren Buffett'}}</div>
                 </div>
             </div>
         </div>
@@ -98,8 +98,6 @@
                 <p>Click "Link New Account" above to add your Maya, GCash, or Bank card!</p>
             </div>
         </div>
-
-        <!-- ===== Tips strip ===== -->
         <div class="section-title">
             <i class="material-icons amber-text text-darken-2">lightbulb</i>
             <h4>Golden Tips</h4>
@@ -186,7 +184,7 @@
                 <p class="grey-text">Loading QR code...</p>
             </div>
 
-            <!-- View Saved QR (prepend data:image/jpeg;base64, ONLY when rendering!) -->
+            <!-- View Saved QR (ONLY when rendering!) -->
             <div class="center-align" ng-if="!qrModal.loading && qrModal.hasQr && !qrModal.showUploader">
                 <img ng-if="qrModal.base64"
                      ng-src="data:image/jpeg;base64,{{qrModal.base64}}"
@@ -202,7 +200,6 @@
                 </div>
             </div>
 
-            <!-- Upload & 1:1 Cropper (Prof's Materialize file-field + separate Save button) -->
             <div ng-show="!qrModal.loading && qrModal.showUploader">
                 <div class="file-field input-field">
                     <div class="btn btn-gold">
@@ -215,7 +212,6 @@
                     </div>
                 </div>
 
-                <!-- 1:1 Cropper Preview Box -->
                 <div ng-show="qrModal.hasSelectedFile" style="max-height:300px; overflow:hidden; margin:12px 0; background:#f5f5f5; border-radius:10px;">
                     <img id="qrCropPreview" style="max-width:100%; display:block;" />
                 </div>

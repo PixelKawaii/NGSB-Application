@@ -1,7 +1,6 @@
 @{
     Layout = "~/Views/Shared/_NGSBLayout.cshtml";
 }
-<!-- NO BACKEND YET, FRONTEND PALANG. Data is stored in memory (controller.js -> ADMIN CMS section) -->
 <main>
     <!-- ===== Hero Section ===== -->
     <section class="ngsb-hero">
@@ -16,10 +15,6 @@
                     <a href="/NGSB/Admin" class="admin-nav-btn">
                         <i class="material-icons">dashboard</i>
                         <span>Dashboard</span>
-                    </a>
-                    <a href="/NGSB/Admin_cms" class="admin-nav-btn active">
-                        <i class="material-icons">web</i>
-                        <span>CMS</span>
                     </a>
                     <a href="/NGSB/Login" class="admin-logout">
                         <i class="material-icons">exit_to_app</i>
@@ -71,7 +66,7 @@
                 <div>
                     <span class="admin-meta-pill">
                         <i class="material-icons tiny">storage</i>
-                        <span>Frontend Preview Mode</span>
+                        <span>Live Firestore Sync</span>
                     </span>
                 </div>
             </div>

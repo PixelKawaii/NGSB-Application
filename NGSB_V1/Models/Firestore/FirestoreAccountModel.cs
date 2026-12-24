@@ -36,6 +36,9 @@ namespace NGSB.Models.Firestore
         [FirestoreProperty("isPinned")]
         public bool IsPinned { get; set; }
 
+        [FirestoreProperty("createdAt")]
+        public Timestamp? CreatedAt { get; set; }
+
         [FirestoreProperty("updatedAt")]
         public Timestamp UpdatedAt { get; set; }
 

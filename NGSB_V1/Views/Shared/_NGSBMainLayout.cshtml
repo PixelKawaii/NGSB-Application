@@ -6,15 +6,11 @@
     <div class="navbar-fixed">
         <nav class="ngsb-nav">
             <div class="nav-wrapper">
-                <a href="/NGSB/Home" ng-click="PageGo('Home')" class="brand-logo left">
+                <a href="{{isLoggedIn ? '/NGSB/Home' : '/NGSB/Login'}}" class="brand-logo left">
                     <img src="~/Content/Image/WebLogo.png" alt="Logo">
                 </a>
 
-                <a href="#" data-target="mobile-menu" class="sidenav-trigger right">
-                    <i class="material-icons">menu</i>
-                </a>
-
-                <ul class="left hide-on-med-and-down" style="margin-left: 210px;">
+                <ul class="left hide-on-med-and-down" style="margin-left: 210px;" ng-show="isLoggedIn">
                     <li><a href="/NGSB/Home" ng-click="PageGo('Home')">Home</a></li>
                     <li><a href="/NGSB/Dashboard" ng-click="PageGo('Dashboard')">Dashboard</a></li>
                     <li><a href="/NGSB/Accounts" ng-click="PageGo('Accounts')">Accounts</a></li>
@@ -22,11 +18,23 @@
                     <li><a href="/NGSB/Settings" ng-click="PageGo('Settings')">Settings</a></li>
                 </ul>
 
+                <ul class="left hide-on-med-and-down" style="margin-left: 210px;" ng-show="!isLoggedIn">
+                    <li><a href="/NGSB/About" ng-click="PageGo('About')">About</a></li>
+                    <li><a href="/NGSB/Contact" ng-click="PageGo('Contact')">Contact</a></li>
+                </ul>
+
+                <!-- Right side button -->
                 <ul class="right hide-on-med-and-down">
-                    <li>
-                        <a href="/NGSB/Login" ng-click="PageGo('Login')" class="btn-logout">
+                    <li ng-show="isLoggedIn">
+                        <a href="javascript:void(0)" ng-click="Logout()" class="btn-logout">
                             <i class="material-icons">exit_to_app</i>
                             <span>Logout</span>
+                        </a>
+                    </li>
+                    <li ng-show="!isLoggedIn">
+                        <a href="/NGSB/Login" ng-click="PageGo('Login')" class="btn-logout">
+                            <i class="material-icons">login</i>
+                            <span>Login</span>
                         </a>
                     </li>
                 </ul>

@@ -1,16 +1,15 @@
+using Newtonsoft.Json;
 using NGSB.Models;
-using NGSB.Models.Context;
-using NGSB.Models.Tables;
+using NGSB.Services;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Security.Principal;
+using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
-using NGSB.Services;
-using System.Threading.Tasks;
 using System.Web.Services.Description;
-using System.IO;
 
 namespace NGSB.Controllers
 {
@@ -289,309 +288,344 @@ namespace NGSB.Controllers
                 return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
-        }
 
-        // Old mySQL Code
-        /*
-        public JsonResult GetUserData()
+
+        // FIREBASE CONTACTS & PAYMENT CHANNELS CRUD
+
+        public async Task<JsonResult> GetContactsFirebase(string uid)
         {
             try
             {
-                using (var db = new NGSB_Context())
+                if (string.IsNullOrEmpty(uid))
+                    return Json(new List<object>(), JsonRequestBehavior.AllowGet);
+
+                var firebase = new FirebaseService();
+                var contacts = await firebase.GetContactsAsync(uid);
+
+                var result = contacts.Select(c => new
                 {
-                    var userdata = (from u in db.tbl_users
-                                    join r in db.tbl_roles on u.role_id equals r.id
-                                    select new
-                                    {
-                                        id = u.id,
-                                        FirstName = u.first_name,
-                                        LastName = u.last_name,
-                                        Email = u.email,
-                                        Contact = u.contact,
-                                        Password = u.password,
-                                        role_id = u.role_id,
-                                        role = r.role_name
-                                    }).ToList();
+                    id = c.Id,
+                    name = c.Name,
+                    phoneNumber = c.PhoneNumber ?? "",
+                    isFavorite = c.IsFavorite,
+                    banksSummary = c.BanksSummary ?? new List<string>()
+                }).ToList();
 
-                    return Json(userdata, JsonRequestBehavior.AllowGet);
-                }
-            }
-            catch (Exception ex)
-            {
-                return Json(ex.Message, JsonRequestBehavior.AllowGet);
-            }
-        }
-
-        // 2. CREATE USER (Used by Register and RegisterAccount)
-        // [HttpPost]
-
-        //DASHBOARD CARD
-        public JsonResult GetCardData()
-        {
-            try
-            {
-                using (var db = new NGSB_Context())
-                {
-                    var cards = new CardViewModel
-                    {
-                        TotalUsers = db.tbl_users.Count(),
-                        TotalAccountCreated = db.tbl_user_accounts.Count(),
-                        ActiveAccount = db.tbl_user_accounts.Count(a => a.is_active)
-                    };
-
-                    return Json(cards, JsonRequestBehavior.AllowGet);
-                }
+                return Json(result, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
                 return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
-        public JsonResult CreateUser(string fname, string lname, string email, string contact, string password, string role)
+
+        [HttpPost]
+        public async Task<JsonResult> CreateContactFirebase(string uid, string name, string phoneNumber = "", bool isFavorite = false)
         {
             try
             {
-                using (var db = new NGSB_Context())
-                {
-                    string roleName = string.IsNullOrEmpty(role) ? "user" : role;
-                    var roleData = db.tbl_roles.Where(r => r.role_name == roleName).FirstOrDefault();
-
-                    var userData = new Tbl_users_Model()
-                    {
-                        role_id = roleData != null ? roleData.id : 2,
-                        first_name = fname,
-                        last_name = lname,
-                        email = email,
-                        contact = contact,
-                        password = password,
-                        created_at = DateTime.Now,
-                        updated_at = DateTime.Now
-                    };
-
-                    db.tbl_users.Add(userData);
-                    db.SaveChanges();
-
-                    return Json("User successfully created", JsonRequestBehavior.AllowGet);
-                }
+                var firebase = new FirebaseService();
+                string id = await firebase.CreateContactAsync(uid, name, phoneNumber, isFavorite);
+                return Json(new { success = true, id = id, message = "Contact added." }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                return Json(ex.Message, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
 
-        // 3. UPDATE USER (Used by editFuncAccount)
-        public JsonResult UpdateUser(int id, string fname, string lname, string email, string contact, string password, string role)
+        [HttpPost]
+        public async Task<JsonResult> UpdateContactFirebase(string uid, string contactId, string name, string phoneNumber = "", bool isFavorite = false)
         {
             try
             {
-                using (var db = new NGSB_Context())
-                {
-                    var userData = db.tbl_users.Where(e => e.id == id).FirstOrDefault();
-
-                    if (userData != null)
-                    {
-                        userData.first_name = fname;
-                        userData.last_name = lname;
-                        userData.email = email;
-                        userData.contact = contact;
-                        userData.password = password;
-                        userData.updated_at = DateTime.Now;
-
-                        var roleData = db.tbl_roles.Where(r => r.role_name == role).FirstOrDefault();
-                        if (roleData != null)
-                        {
-                            userData.role_id = roleData.id;
-                        }
-
-                        db.SaveChanges();
-
-                        return Json("User successfully updated", JsonRequestBehavior.AllowGet);
-                    }
-                    else
-                    {
-                        return Json("User not found", JsonRequestBehavior.AllowGet);
-                    }
-                }
+                var firebase = new FirebaseService();
+                bool ok = await firebase.UpdateContactAsync(uid, contactId, name, phoneNumber, isFavorite);
+                return Json(new { success = ok, message = ok ? "Contact updated." : "Contact not found." }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                return Json(ex.Message, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
 
-        // 4. DELETE USER (Used by delFuncAccount)
-        public JsonResult DeleteUser(int id)
+        [HttpPost]
+        public async Task<JsonResult> DeleteContactFirebase(string uid, string contactId)
         {
             try
             {
-                using (var db = new NGSB_Context())
-                {
-                    var userData = db.tbl_users.Where(e => e.id == id).FirstOrDefault();
-
-                    if (userData != null)
-                    {
-                        db.tbl_users.Remove(userData);
-                        db.SaveChanges();
-
-                        return Json("User successfully deleted", JsonRequestBehavior.AllowGet);
-                    }
-                    else
-                    {
-                        return Json("User not found", JsonRequestBehavior.AllowGet);
-                    }
-                }
+                var firebase = new FirebaseService();
+                await firebase.DeleteContactAsync(uid, contactId);
+                return Json(new { success = true, message = "Contact deleted." }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                return Json(ex.Message, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
 
-        // ACCOUNT PART
-        public JsonResult GetAccountData()
+        public async Task<JsonResult> GetChannelsFirebase(string uid, string contactId)
         {
             try
             {
-                using (var db = new NGSB_Context())
-                {
-                    var accdata = (from a in db.tbl_user_accounts
-                                   join b in db.tbl_banks on a.bank_id equals b.id
-                                   join c in db.tbl_account_categories on b.category_id equals c.id
-                                   select new
-                                   {
-                                       id = a.id,
-                                       user_id = a.user_id,
-                                       bank_id = a.bank_id,
-                                       account_name = b.bank_name,
-                                       theme_gradient = b.theme_gradient,
-                                       category_id = b.category_id,
-                                       category_name = c.category_name,
-                                       account_number = a.account_number,
-                                       balance = a.balance,
-                                       currency = a.currency,
-                                       note = a.note,
-                                       is_active = a.is_active
-                                   }).ToList();
+                if (string.IsNullOrEmpty(uid) || string.IsNullOrEmpty(contactId))
+                    return Json(new List<object>(), JsonRequestBehavior.AllowGet);
 
-                    return Json(accdata, JsonRequestBehavior.AllowGet);
-                }
+                var firebase = new FirebaseService();
+                var channels = await firebase.GetChannelsAsync(uid, contactId);
+
+                var result = channels.Select(ch => new
+                {
+                    id = ch.Id,
+                    bankName = ch.BankName,
+                    type = ch.Type,
+                    accountNumber = ch.AccountNumber,
+                    accountName = ch.AccountName,
+                    hasQr = ch.HasQr
+                }).ToList();
+
+                return Json(result, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                return Json(ex.Message, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
 
-        // GET ALL BANKS (fills the Bank / Wallet dropdown in Accounts.cshtml)
-        public JsonResult GetBankData()
+        [HttpPost]
+        public async Task<JsonResult> CreateChannelFirebase(string uid, string contactId, string bankName, string type, string accountNumber, string accountName = "")
         {
             try
             {
-                using (var db = new NGSB_Context())
-                {
-                    var bankdata = (from b in db.tbl_banks
-                                    join c in db.tbl_account_categories on b.category_id equals c.id
-                                    select new
-                                    {
-                                        id = b.id,
-                                        bank_name = b.bank_name,
-                                        theme_gradient = b.theme_gradient,
-                                        category_id = b.category_id,
-                                        category_name = c.category_name
-                                    }).ToList();
-
-                    return Json(bankdata, JsonRequestBehavior.AllowGet);
-                }
+                var firebase = new FirebaseService();
+                string id = await firebase.CreateChannelAsync(uid, contactId, bankName, type, accountNumber, accountName);
+                return Json(new { success = true, id = id, message = "Channel added." }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                return Json(ex.Message, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
 
-        // 2. CREATE ACCOUNT / WALLET
-        public JsonResult CreateAccount(int userId, int bankId, string accNum, decimal balance, string note)
+        [HttpPost]
+        public async Task<JsonResult> UpdateChannelFirebase(string uid, string contactId, string channelId, string bankName, string type, string accountNumber, string accountName = "")
         {
             try
             {
-                using (var db = new NGSB_Context())
-                {
-                    var newAcc = new Tbl_user_accounts_Model()
-                    {
-                        user_id = userId,
-                        bank_id = bankId,
-                        account_number = accNum,
-                        balance = balance,
-                        currency = "PHP",
-                        note = note,
-                        is_active = true,
-                        created_at = DateTime.Now,
-                        updated_at = DateTime.Now
-                    };
-                    db.tbl_user_accounts.Add(newAcc);
-                    db.SaveChanges();
-                    return Json("Account successfully linked", JsonRequestBehavior.AllowGet);
-                }
+                var firebase = new FirebaseService();
+                bool ok = await firebase.UpdateChannelAsync(uid, contactId, channelId, bankName, type, accountNumber, accountName);
+                return Json(new { success = ok, message = ok ? "Channel updated." : "Channel not found." }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                return Json(ex.Message, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
-        // 3. UPDATE ACCOUNT / WALLET
-        public JsonResult UpdateAccount(int id, int bankId, string accNum, decimal balance, string note)
+
+        [HttpPost]
+        public async Task<JsonResult> DeleteChannelFirebase(string uid, string contactId, string channelId)
         {
             try
             {
-                using (var db = new NGSB_Context())
-                {
-                    var accData = db.tbl_user_accounts.Where(e => e.id == id).FirstOrDefault();
-                    if (accData != null)
-                    {
-                        accData.bank_id = bankId;
-                        accData.account_number = accNum;
-                        accData.balance = balance;
-                        accData.note = note;
-                        accData.updated_at = DateTime.Now;
-                        db.SaveChanges();
-                        return Json("Account successfully updated", JsonRequestBehavior.AllowGet);
-                    }
-                    else
-                    {
-                        return Json("Account not found", JsonRequestBehavior.AllowGet);
-                    }
-                }
+                var firebase = new FirebaseService();
+                await firebase.DeleteChannelAsync(uid, contactId, channelId);
+                return Json(new { success = true, message = "Channel deleted." }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                return Json(ex.Message, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
-        // 4. DELETE ACCOUNT / WALLET
-        public JsonResult DeleteAccount(int id)
+
+        // FIREBASE USER BALANCE LOGS (Logged-in user only)
+        public async Task<JsonResult> GetBalanceLogsFirebase(string uid)
         {
             try
             {
-                using (var db = new NGSB_Context())
+                if (string.IsNullOrEmpty(uid))
+                    return Json(new List<object>(), JsonRequestBehavior.AllowGet);
+
+                var firebase = new FirebaseService();
+                var logs = await firebase.GetBalanceLogsAsync(uid);
+
+                var result = logs.Select(l => new
                 {
-                    var accData = db.tbl_user_accounts.Where(e => e.id == id).FirstOrDefault();
-                    if (accData != null)
-                    {
-                        db.tbl_user_accounts.Remove(accData);
-                        db.SaveChanges();
-                        return Json("Account successfully deleted", JsonRequestBehavior.AllowGet);
-                    }
-                    else
-                    {
-                        return Json("Account not found", JsonRequestBehavior.AllowGet);
-                    }
-                }
+                    id = l.Id,
+                    accountId = l.AccountId,
+                    bankName = l.BankName,
+                    previousBalance = l.PreviousBalance,
+                    newBalance = l.NewBalance,
+                    delta = l.Delta,
+                    note = l.Note,
+                    timestamp = l.Timestamp.ToDateTime().ToLocalTime().ToString("o")
+                }).ToList();
+
+                return Json(result, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                return Json(ex.Message, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
             }
         }
-        */
+
+        // FIREBASE PROFILE, CHANGE PASSWORD & RESET EMAIL
+
+        public async Task<JsonResult> GetProfileFirebase(string uid)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(uid))
+                    return Json(new { found = false }, JsonRequestBehavior.AllowGet);
+
+                var firebase = new FirebaseService();
+                var profile = await firebase.GetUserProfileAsync(uid);
+                if (profile == null)
+                    return Json(new { found = false }, JsonRequestBehavior.AllowGet);
+
+                return Json(new { found = true, profile = profile }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { found = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> UpdateProfileFirebase(string uid, string firstName, string lastName)
+        {
+            try
+            {
+                var firebase = new FirebaseService();
+                bool ok = await firebase.UpdateUserProfileAsync(uid, firstName, lastName);
+                return Json(new { success = ok, message = ok ? "Profile updated!" : "Profile not found." }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> ChangePasswordFirebase(string email, string currentPassword, string newPassword)
+        {
+            try
+            {
+                var firebase = new FirebaseService();
+                var result = await firebase.ChangePasswordAsync(email, currentPassword, newPassword);
+                return Json(new { success = result.Success, message = result.Message }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> SendPasswordResetFirebase(string email)
+        {
+            try
+            {
+                var firebase = new FirebaseService();
+                var result = await firebase.SendPasswordResetEmailAsync(email);
+                return Json(new { success = result.Success, message = result.Message }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        // FIREBASE ADMIN CMS & PUBLIC CONTENT
+
+        // Load ALL 8 CMS sections for Admin_cms.cshtml in parallel
+        public async Task<JsonResult> GetAllCmsFirebase()
+        {
+            try
+            {
+                var firebase = new FirebaseService();
+                var keys = new[] { "announcements", "hero", "shortcuts", "contactInfo", "socials", "quotes", "story", "faqs" };
+                var tasks = keys.ToDictionary(k => k, k => firebase.GetCmsItemsAsync(k, false));
+                await Task.WhenAll(tasks.Values);
+
+                var result = tasks.ToDictionary(kv => kv.Key, kv => kv.Value.Result);
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        // Load only ACTIVE CMS content for public pages (Home, Accounts, Contact, About)
+        public async Task<JsonResult> GetPublicCmsFirebase()
+        {
+            try
+            {
+                var firebase = new FirebaseService();
+                var keys = new[] { "announcements", "hero", "shortcuts", "contactInfo", "socials", "quotes", "story", "faqs" };
+                var tasks = keys.ToDictionary(k => k, k => firebase.GetCmsItemsAsync(k, true));
+                await Task.WhenAll(tasks.Values);
+
+                var result = tasks.ToDictionary(kv => kv.Key, kv => kv.Value.Result);
+                return Json(result, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        // Create or Update any CMS item
+        [HttpPost]
+        public async Task<JsonResult> SaveCmsItemFirebase(string sectionKey, string docId, string dataJson)
+        {
+            try
+            {
+                var fields = JsonConvert.DeserializeObject<Dictionary<string, object>>(dataJson);
+                var firebase = new FirebaseService();
+                string savedId = await firebase.SaveCmsItemAsync(sectionKey, docId, fields);
+                return Json(new { success = true, id = savedId, message = "CMS entry saved!" }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        // Quick Active / Inactive toggle
+        [HttpPost]
+        public async Task<JsonResult> ToggleCmsItemFirebase(string sectionKey, string docId, bool isActive)
+        {
+            try
+            {
+                var firebase = new FirebaseService();
+                await firebase.ToggleCmsItemAsync(sectionKey, docId, isActive);
+                return Json(new { success = true, message = "Status updated." }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        // Delete a CMS item
+        [HttpPost]
+        public async Task<JsonResult> DeleteCmsItemFirebase(string sectionKey, string docId)
+        {
+            try
+            {
+                var firebase = new FirebaseService();
+                await firebase.DeleteCmsItemAsync(sectionKey, docId);
+                return Json(new { success = true, message = "Entry deleted." }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        // Old mySQL Code gone, transition to firebase
+
     }
+}
+

@@ -3,866 +3,7 @@
     ViewBag.Title = "Saved Contacts - NGSB";
 }
 
-<style>
-    /* ==========================================================
-       Saved Contacts View - Page-Specific Styles
-       Matches NGSB Gold & Charcoal Design System
-       ========================================================== */
-
-    /* Hero Glass Box Metrics */
-    .contacts-hero-stats {
-        display: flex;
-        align-items: stretch;
-        gap: 18px;
-    }
-
-    .contacts-hero-metric {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .contacts-hero-metric + .contacts-hero-metric {
-        padding-left: 18px;
-        border-left: 1px solid rgba(255, 213, 79, .28);
-    }
-
-    .contacts-hero-metric .amount {
-        line-height: 1.15;
-        margin: 4px 0 2px;
-    }
-
-    .contacts-hero-sync {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        margin-top: 12px;
-        padding-top: 10px;
-        width: 100%;
-        border-top: 1px solid rgba(255, 255, 255, .1);
-        color: #bdbdbd;
-        font-size: .82rem;
-    }
-
-    .contacts-hero-sync i {
-        color: #ffd54f;
-        font-size: 16px;
-    }
-
-    /* Overlapping Lift-Card Toolbar */
-    .contacts-toolbar-card {
-        padding: 18px 22px !important;
-        margin-bottom: 10px;
-    }
-
-    .contacts-toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-        flex-wrap: wrap;
-    }
-
-    .contacts-search-wrap {
-        flex: 1 1 260px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        background: #f7f7f7;
-        border: 1.5px solid #e6e6e6;
-        border-radius: 30px;
-        padding: 4px 14px;
-        transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
-    }
-
-    .contacts-search-wrap:focus-within {
-        background: #fff;
-        border-color: #ffc107;
-        box-shadow: 0 0 0 3px rgba(255, 193, 7, .18);
-    }
-
-    .contacts-search-wrap i.search-icon {
-        color: #9e9e9e;
-        font-size: 21px;
-        transition: color .25s ease;
-    }
-
-    .contacts-search-wrap:focus-within i.search-icon {
-        color: #ff9800;
-    }
-
-    .contacts-search-input {
-        border: none !important;
-        box-shadow: none !important;
-        margin: 0 !important;
-        height: 36px !important;
-        font-size: .95rem !important;
-        color: #212121;
-        background: transparent !important;
-    }
-
-    .contacts-search-clear {
-        background: transparent;
-        border: none;
-        padding: 2px;
-        cursor: pointer;
-        color: #9e9e9e;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-    }
-
-    .contacts-search-clear.visible {
-        display: inline-flex;
-    }
-
-    .contacts-search-clear:hover {
-        color: #424242;
-        background: rgba(0, 0, 0, .06);
-    }
-
-    .contacts-toolbar-right {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-
-    .contacts-filter-group {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-
-    .contacts-filter-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 8px 16px;
-        border-radius: 30px;
-        border: 1px solid #d9d9d9;
-        background: #fff;
-        color: #424242;
-        font-size: .88rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all .22s ease;
-    }
-
-    .contacts-filter-pill i {
-        font-size: 17px;
-        color: #9e9e9e;
-        transition: color .22s ease;
-    }
-
-    .contacts-filter-pill:hover {
-        border-color: #ffc107;
-        background: #fffbea;
-        color: #212121;
-    }
-
-    .contacts-filter-pill.active {
-        background: linear-gradient(135deg, #1a1a1a, #3d3320);
-        color: #ffd54f;
-        border-color: transparent;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
-    }
-
-    .contacts-filter-pill.active i {
-        color: #ffc107;
-    }
-
-    .contacts-pill-count {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 22px;
-        height: 22px;
-        padding: 0 6px;
-        border-radius: 20px;
-        font-size: .75rem;
-        font-weight: 600;
-        background: #f0f0f0;
-        color: #616161;
-    }
-
-    .contacts-filter-pill.active .contacts-pill-count {
-        background: rgba(255, 213, 79, .2);
-        color: #ffd54f;
-    }
-
-    .btn-add-contact {
-        height: 40px;
-        line-height: 40px;
-        padding: 0 22px;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        text-transform: none;
-        font-size: .92rem;
-    }
-
-    .btn-add-contact i {
-        font-size: 20px;
-        line-height: 1;
-        margin: 0 !important;
-    }
-
-    /* Section Header Badge */
-    .contacts-preview-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 4px 12px;
-        border-radius: 30px;
-        background: #fff8e1;
-        color: #6d4c00;
-        border: 1px solid rgba(255, 193, 7, .45);
-        font-size: .75rem;
-        font-weight: 600;
-        letter-spacing: .8px;
-        text-transform: uppercase;
-        white-space: nowrap;
-    }
-
-    .contacts-preview-badge i {
-        font-size: 14px;
-        color: #e09b00;
-    }
-
-    /* Contacts Grid */
-    .contacts-grid {
-        display: flex;
-        flex-wrap: wrap;
-        margin-bottom: 10px;
-    }
-
-    .contacts-grid::after {
-        display: none;
-    }
-
-    .contacts-grid > .col {
-        display: flex;
-        margin-bottom: 22px;
-        margin-left: 0 !important;
-    }
-
-    /* Individual Contact Card */
-    .contact-card {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        padding: 0 !important;
-        margin: 0;
-        overflow: hidden;
-        border: 1px solid #eeeeee;
-    }
-
-    .contact-card.is-favorite {
-        border-top: 3px solid #ffc107;
-    }
-
-    .contact-card-body {
-        padding: 22px 22px 16px;
-        flex: 1 1 auto;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .contact-card-top {
-        display: flex;
-        align-items: flex-start;
-        gap: 14px;
-        margin-bottom: 14px;
-    }
-
-    .contact-avatar {
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, #2b2b2b, #3d3320);
-        color: #ffd54f;
-        font-size: 1.15rem;
-        font-weight: 600;
-        letter-spacing: 1px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, .18);
-        flex-shrink: 0;
-    }
-
-    .contact-card.is-favorite .contact-avatar {
-        background: linear-gradient(135deg, #ffc107, #ff9800);
-        color: #1a1a1a;
-        box-shadow: 0 4px 12px rgba(255, 152, 0, .32);
-    }
-
-    .contact-identity {
-        flex: 1 1 auto;
-        min-width: 0;
-    }
-
-    .contact-name {
-        font-size: 1.18rem;
-        font-weight: 500;
-        color: #212121;
-        margin: 0 0 4px;
-        line-height: 1.25;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .contact-phone {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        font-size: .88rem;
-        color: #757575;
-        font-family: "Courier New", monospace;
-        letter-spacing: .8px;
-    }
-
-    .contact-phone i {
-        font-size: 15px;
-        color: #9e9e9e;
-    }
-
-    .btn-fav-toggle {
-        background: transparent;
-        border: none;
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        flex-shrink: 0;
-        transition: background .2s ease, transform .2s ease;
-    }
-
-    .btn-fav-toggle:hover {
-        background: #fff8e1;
-        transform: scale(1.1);
-    }
-
-    .btn-fav-toggle i {
-        font-size: 23px;
-        color: #bdbdbd;
-        transition: color .2s ease;
-    }
-
-    .btn-fav-toggle.active i {
-        color: #ffc107;
-    }
-
-    .contact-banks-label {
-        font-size: .72rem;
-        text-transform: uppercase;
-        letter-spacing: 1.8px;
-        color: #9e9e9e;
-        margin-bottom: 8px;
-    }
-
-    .contact-banks-wrap {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: auto;
-    }
-
-    .contact-bank-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        background: #fff8e1;
-        color: #6d4c00;
-        border: 1px solid rgba(255, 193, 7, .5);
-        border-radius: 30px;
-        padding: 3px 12px;
-        font-size: .8rem;
-        font-weight: 500;
-        line-height: 1.4;
-    }
-
-    .contact-bank-chip.empty-chip {
-        background: #f5f5f5;
-        color: #9e9e9e;
-        border-color: #e0e0e0;
-        font-style: italic;
-        font-weight: 400;
-    }
-
-    /* Card Action Bar */
-    .contact-card-actions {
-        display: flex;
-        border-top: 1px solid #eeeeee;
-        background: #fff;
-    }
-
-    .contact-card-actions .btn-flat {
-        flex: 1;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        height: 46px;
-        line-height: 1;
-        padding: 0 8px;
-        white-space: nowrap;
-        border-radius: 0;
-        font-weight: 500;
-        font-size: .82rem;
-        text-transform: none;
-        letter-spacing: .2px;
-    }
-
-    .contact-card-actions .btn-flat + .btn-flat {
-        border-left: 1px solid #eeeeee;
-    }
-
-    .contact-card-actions .btn-flat i {
-        font-size: 18px;
-    }
-
-    .contact-card-actions .btn-flat:hover {
-        background: #fffbea;
-    }
-
-    .contact-action-channels {
-        color: #6d4c00 !important;
-        flex: 1.35 !important;
-    }
-
-    .contact-action-edit {
-        color: #e09b00 !important;
-    }
-
-    .contact-action-delete {
-        color: #c62828 !important;
-    }
-
-    /* Empty State Card */
-    .contacts-empty-state {
-        text-align: center;
-        padding: 52px 24px !important;
-        border: 2px dashed #e0e0e0;
-        background: #fafafa;
-        box-shadow: none !important;
-    }
-
-    .contacts-empty-icon {
-        width: 72px;
-        height: 72px;
-        border-radius: 20px;
-        margin: 0 auto 16px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, #2b2b2b, #3d3320);
-        color: #ffd54f;
-        box-shadow: 0 6px 16px rgba(0, 0, 0, .18);
-    }
-
-    .contacts-empty-icon i {
-        font-size: 36px;
-    }
-
-    .contacts-empty-state h5 {
-        font-weight: 400;
-        color: #212121;
-        margin: 0 0 6px;
-    }
-
-    .contacts-empty-state p {
-        color: #757575;
-        max-width: 420px;
-        margin: 0 auto 20px;
-    }
-
-    /* Modals */
-    .ngsb-modal {
-        border-radius: 20px !important;
-        overflow: hidden;
-        background: #fff;
-    }
-
-    .ngsb-modal-header {
-        background: linear-gradient(135deg, #1a1a1a 0%, #2b2b2b 60%, #3d3320 100%);
-        color: #fff;
-        padding: 20px 24px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-    }
-
-    .ngsb-modal-header-left {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        min-width: 0;
-    }
-
-    .ngsb-modal-header .modal-eyebrow {
-        color: #ffd54f;
-        font-size: .72rem;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        margin-bottom: 2px;
-    }
-
-    .ngsb-modal-header h5 {
-        margin: 0;
-        font-weight: 300;
-        color: #fff;
-        font-size: 1.4rem;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .ngsb-modal-close {
-        background: rgba(255, 255, 255, .1);
-        border: 1px solid rgba(255, 213, 79, .3);
-        color: #ffd54f;
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        flex-shrink: 0;
-        transition: background .2s ease;
-    }
-
-    .ngsb-modal-close:hover {
-        background: rgba(255, 193, 7, .2);
-    }
-
-    .ngsb-modal .modal-content {
-        padding: 24px;
-    }
-
-    .ngsb-modal .modal-footer {
-        background: #fafafa;
-        border-top: 1px solid #eeeeee;
-        padding: 12px 24px;
-        height: auto;
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 10px;
-    }
-
-    /* Gold Filled Checkbox Override */
-    .contacts-checkbox [type="checkbox"].filled-in:checked + span:not(.lever)::after {
-        border: 2px solid #ff9800;
-        background-color: #ffc107;
-    }
-
-    .contacts-checkbox [type="checkbox"].filled-in:checked + span:not(.lever)::before {
-        border-right: 2px solid #1a1a1a;
-        border-bottom: 2px solid #1a1a1a;
-    }
-
-    .contacts-checkbox span {
-        color: #424242;
-        font-size: .95rem;
-    }
-
-    /* Channels Modal */
-    #channelsModal {
-        max-width: 700px;
-        width: 92%;
-        max-height: 88%;
-    }
-
-    #channelsModal .modal-content {
-        max-height: 68vh;
-        overflow-y: auto;
-    }
-
-    .channel-list {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        margin-bottom: 22px;
-    }
-
-    .channel-item {
-        border: 1px solid #eaeaea;
-        border-radius: 16px;
-        padding: 16px 18px;
-        background: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-        flex-wrap: wrap;
-        transition: border-color .22s ease, box-shadow .22s ease;
-    }
-
-    .channel-item:hover {
-        border-color: rgba(255, 193, 7, .75);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, .06);
-    }
-
-    .channel-item-main {
-        display: flex;
-        align-items: flex-start;
-        gap: 14px;
-        flex: 1 1 260px;
-        min-width: 0;
-    }
-
-    .channel-type-icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: #fff8e1;
-        color: #6d4c00;
-        border: 1px solid rgba(255, 193, 7, .45);
-        flex-shrink: 0;
-    }
-
-    .channel-title-row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 4px;
-    }
-
-    .channel-bank-name {
-        font-size: 1.05rem;
-        font-weight: 600;
-        color: #212121;
-    }
-
-    .channel-type-pill {
-        display: inline-block;
-        padding: 2px 10px;
-        border-radius: 20px;
-        font-size: .72rem;
-        font-weight: 600;
-        letter-spacing: .6px;
-        text-transform: uppercase;
-        background: #1a1a1a;
-        color: #ffd54f;
-    }
-
-    .channel-type-pill.type-ewallet {
-        background: #fff8e1;
-        color: #6d4c00;
-        border: 1px solid rgba(255, 193, 7, .5);
-    }
-
-    .channel-type-pill.type-ebank {
-        background: #2b2b2b;
-        color: #ffd54f;
-    }
-
-    .channel-type-pill.type-bank {
-        background: #1a1a1a;
-        color: #ffd54f;
-    }
-
-    .channel-acc-number {
-        font-family: "Courier New", monospace;
-        font-size: 1rem;
-        font-weight: 600;
-        letter-spacing: 2px;
-        color: #212121;
-        word-break: break-all;
-    }
-
-    .channel-acc-name {
-        font-size: .85rem;
-        color: #757575;
-        margin-top: 2px;
-    }
-
-    .channel-item-actions {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-
-    .btn-channel-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 0 14px;
-        height: 34px;
-        line-height: 34px;
-        border-radius: 30px;
-        font-size: .8rem;
-        font-weight: 500;
-        cursor: pointer;
-        border: 1px solid #d9d9d9;
-        background: #fff;
-        color: #424242;
-        transition: all .2s ease;
-    }
-
-    .btn-channel-pill i {
-        font-size: 16px;
-    }
-
-    .btn-channel-pill:hover {
-        border-color: #ffc107;
-        background: #fffbea;
-        color: #212121;
-    }
-
-    .btn-channel-pill.has-qr {
-        background: #fff8e1;
-        color: #6d4c00;
-        border-color: rgba(255, 193, 7, .65);
-    }
-
-    .btn-channel-pill.btn-del-channel {
-        padding: 0 9px;
-        color: #c62828;
-        border-color: #f5c6cb;
-    }
-
-    .btn-channel-pill.btn-del-channel:hover {
-        background: #ffebee;
-        border-color: #e57373;
-    }
-
-    .channels-empty-box {
-        text-align: center;
-        padding: 26px 16px;
-        border: 2px dashed #e0e0e0;
-        border-radius: 16px;
-        background: #fafafa;
-        color: #757575;
-        margin-bottom: 22px;
-    }
-
-    .channels-empty-box i {
-        font-size: 34px;
-        color: #bdbdbd;
-    }
-
-    /* Inline Add Channel Form Box */
-    .add-channel-panel {
-        border-radius: 16px;
-        background: #fafafa;
-        border: 1px solid #eeeeee;
-        border-left: 4px solid #ffc107;
-        padding: 18px 20px 14px;
-    }
-
-    .add-channel-head {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 12px;
-        color: #212121;
-        font-weight: 500;
-        font-size: 1rem;
-    }
-
-    .add-channel-head i {
-        color: #e09b00;
-    }
-
-    .contacts-select-label {
-        display: block;
-        font-size: .8rem;
-        color: #9e9e9e;
-        margin-bottom: 6px;
-    }
-
-    .contacts-select {
-        border: 1px solid #d9d9d9;
-        border-radius: 10px;
-        height: 42px;
-        padding: 0 10px;
-        background: #fff;
-        color: #212121;
-        font-size: .95rem;
-        outline: none;
-        transition: border-color .2s ease;
-    }
-
-    .contacts-select:focus {
-        border-color: #ffc107;
-        box-shadow: 0 0 0 2px rgba(255, 193, 7, .2);
-    }
-
-    /* QR Modal */
-    #channelQrModal {
-        max-width: 460px;
-        width: 92%;
-    }
-
-    .qr-preview-frame {
-        display: inline-block;
-        padding: 14px;
-        border-radius: 16px;
-        background: #fff;
-        border: 1.5px solid #e6e6e6;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, .08);
-        margin: 8px 0 14px;
-    }
-
-    .qr-preview-frame img {
-        max-width: 240px;
-        width: 100%;
-        height: auto;
-        display: block;
-        border-radius: 8px;
-    }
-
-    .qr-schema-hint {
-        display: inline-block;
-        font-family: "Courier New", monospace;
-        font-size: .78rem;
-        background: #f5f5f5;
-        color: #616161;
-        padding: 3px 10px;
-        border-radius: 20px;
-        margin-top: 6px;
-    }
-
-    /* Responsive adjustments */
-    @@media only screen and (max-width: 600px) {
-        .contacts-hero-stats {
-            gap: 12px;
-        }
-
-        .contacts-hero-metric + .contacts-hero-metric {
-            padding-left: 12px;
-        }
-
-        .contacts-toolbar-right {
-            width: 100%;
-            justify-content: space-between;
-        }
-
-        .btn-add-contact {
-            width: 100%;
-            justify-content: center;
-        }
-
-        .contact-card-actions .btn-flat span {
-            font-size: .76rem;
-        }
-    }
-</style>
+<link rel="stylesheet" href="~/Content/Business-Design/ngsb-contacts.css?v=@DateTime.Now.Ticks">
 
 <main>
     <!-- ===== 1. Hero Header ===== -->
@@ -951,26 +92,38 @@
         </div>
 
         <!-- ===== 3. Contacts Grid Section ===== -->
-        <div class="section-title" style="flex-wrap:wrap;">
+        <div class="section-title" style="flex-wrap:wrap; gap:12px;">
             <i class="material-icons amber-text text-darken-2">recent_actors</i>
             <h4 id="contactsSectionHeading">Trusted Recipients</h4>
             <div class="line"></div>
-            <span class="contacts-preview-badge" title="Interactive front-end preview ready for Firestore wiring">
-                <i class="material-icons">layers</i>
-                UI Preview Mode
-            </span>
+            <div class="contacts-view-toggle" role="group" aria-label="View mode">
+                <button type="button" class="contacts-view-btn active" id="viewCardsBtn" data-view="cards" title="Card View">
+                    <i class="material-icons">grid_view</i><span>Cards</span>
+                </button>
+                <button type="button" class="contacts-view-btn" id="viewTableBtn" data-view="table" title="Table View (DataTables)">
+                    <i class="material-icons">table_rows</i><span>Table</span>
+                </button>
+            </div>
         </div>
 
-        <!--
-            BACKEND HOOK (Firestore -> AngularJS NGSBController):
-            Replace the dynamically populated #contactsGrid below with:
-            - Collection: users/{uid}/contacts
-            - Fields: name (string), phoneNumber (string), isFavorite (bool, sort desc), banksSummary (string[])
-            - Example ng-repeat binding:
-              ng-repeat="contact in UserContacts | filter:contactSearch | orderBy:['-isFavorite','name']"
-        -->
         <div class="row contacts-grid" id="contactsGrid">
-            <!-- Rendered by scoped interactive preview script below -->
+           
+        </div>
+
+        <!-- DataTables View -->
+        <div id="contactsTableWrap" class="card-panel ngsb-card z-depth-2" style="display:none; padding:22px; border-radius:18px;">
+            <table id="contactsDataTable" class="display stripe hover" style="width:100%;">
+                <thead>
+                    <tr>
+                        <th>Recipient</th>
+                        <th>Phone Number</th>
+                        <th>Payment Channels</th>
+                        <th>Favorite</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="contactsTableBody"></tbody>
+            </table>
         </div>
 
         <!-- Clean Empty State -->
@@ -1224,742 +377,737 @@
 </main>
 
 <script>
-    /* ==========================================================
-       Scoped Frontend-Only Interactive Preview Controller
-       Safe alongside NGSBModule / NGSBController (no global leaks).
-       BACKEND HOOK: Replace previewContacts array & CRUD handlers
-       with NGSBController + FirebaseService Firestore calls.
-       ========================================================== */
-    (function () {
-        'use strict';
+        (function () {
+            var uid = sessionStorage.userId || "";
+            var contacts = [];
+            var activeChannels = [];
+            var modals = { contact: null, channels: null, qr: null };
+            var qrCropper = null;
 
-        // Sample preview data matching Android Firestore schema:
-        // Contact: { id, name, phoneNumber, isFavorite, banksSummary[], channels[] }
-        // Channel: { id, bankName, type ("Bank"|"E-Bank"|"E-Wallet"), accountNumber, accountName, hasQr, qrDataUrl? }
-        var previewContacts = [
-            {
-                id: 'ct-101',
-                name: 'Maria Clara Santos',
-                phoneNumber: '0917 842 1930',
-                isFavorite: true,
-                banksSummary: ['GCash', 'BPI', 'Maya'],
-                channels: [
-                    { id: 'ch-101', bankName: 'GCash', type: 'E-Wallet', accountNumber: '0917 842 1930', accountName: 'Maria Clara Santos', hasQr: true },
-                    { id: 'ch-102', bankName: 'BPI', type: 'Bank', accountNumber: '3149 2081 44', accountName: 'Maria Clara D. Santos', hasQr: true },
-                    { id: 'ch-103', bankName: 'Maya', type: 'E-Wallet', accountNumber: '0917 842 1930', accountName: 'Maria Clara Santos', hasQr: false }
-                ]
-            },
-            {
-                id: 'ct-102',
-                name: 'Juan Miguel Reyes',
-                phoneNumber: '0998 510 4421',
-                isFavorite: true,
-                banksSummary: ['GoTyme', 'BDO'],
-                channels: [
-                    { id: 'ch-201', bankName: 'GoTyme', type: 'E-Bank', accountNumber: '0188 4920 1134', accountName: 'Juan Miguel Reyes', hasQr: true },
-                    { id: 'ch-202', bankName: 'BDO', type: 'Bank', accountNumber: '0042 8190 3315', accountName: 'Juan Miguel C. Reyes', hasQr: false }
-                ]
-            },
-            {
-                id: 'ct-103',
-                name: 'Sofia Isabelle Cruz',
-                phoneNumber: '0927 339 8712',
-                isFavorite: false,
-                banksSummary: ['Maya', 'CIMB'],
-                channels: [
-                    { id: 'ch-301', bankName: 'Maya', type: 'E-Wallet', accountNumber: '0927 339 8712', accountName: 'Sofia Isabelle Cruz', hasQr: true },
-                    { id: 'ch-302', bankName: 'CIMB', type: 'E-Bank', accountNumber: '2086 7741 9023', accountName: 'Sofia Cruz', hasQr: false }
-                ]
-            },
-            {
-                id: 'ct-104',
-                name: 'Paolo Gabriel Mendoza',
-                phoneNumber: '0919 604 2289',
-                isFavorite: false,
-                banksSummary: ['GCash', 'MariBank'],
-                channels: [
-                    { id: 'ch-401', bankName: 'GCash', type: 'E-Wallet', accountNumber: '0919 604 2289', accountName: 'Paolo Gabriel Mendoza', hasQr: false },
-                    { id: 'ch-402', bankName: 'MariBank', type: 'E-Bank', accountNumber: '1044 8832 5190', accountName: 'Paolo G. Mendoza', hasQr: true }
-                ]
-            }
-        ];
-
-        var state = {
-            searchQuery: '',
-            activeFilter: 'all',
-            activeContactId: null,
-            activeQrContactId: null,
-            activeQrChannelId: null,
-            pendingQrDataUrl: ''
-        };
-
-        var modals = {
-            contact: null,
-            channels: null,
-            qr: null
-        };
-
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function getInitials(name) {
-            var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-            if (parts.length === 0) return '?';
-            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
-            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-        }
-
-        function rebuildBanksSummary(contact) {
-            var seen = {};
-            var summary = [];
-            (contact.channels || []).forEach(function (ch) {
-                var key = (ch.bankName || '').trim();
-                if (key && !seen[key.toLowerCase()]) {
-                    seen[key.toLowerCase()] = true;
-                    summary.push(key);
-                }
-            });
-            contact.banksSummary = summary;
-        }
-
-        function getTypeIcon(type) {
-            if (type === 'E-Wallet') return 'account_balance_wallet';
-            if (type === 'E-Bank') return 'smartphone';
-            return 'account_balance';
-        }
-
-        function getTypePillClass(type) {
-            if (type === 'E-Wallet') return 'type-ewallet';
-            if (type === 'E-Bank') return 'type-ebank';
-            return 'type-bank';
-        }
-
-        function buildDemoQrSvgDataUrl(channel) {
-            var label = (channel.bankName || 'NGSB').substring(0, 14).replace(/[<>&"]/g, '');
-            var svg = ''
-                + '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">'
-                + '<rect width="240" height="240" fill="#ffffff"/>'
-                + '<rect x="16" y="16" width="56" height="56" rx="8" fill="none" stroke="#1a1a1a" stroke-width="10"/>'
-                + '<rect x="32" y="32" width="24" height="24" rx="3" fill="#1a1a1a"/>'
-                + '<rect x="168" y="16" width="56" height="56" rx="8" fill="none" stroke="#1a1a1a" stroke-width="10"/>'
-                + '<rect x="184" y="32" width="24" height="24" rx="3" fill="#1a1a1a"/>'
-                + '<rect x="16" y="168" width="56" height="56" rx="8" fill="none" stroke="#1a1a1a" stroke-width="10"/>'
-                + '<rect x="32" y="184" width="24" height="24" rx="3" fill="#1a1a1a"/>'
-                + '<g fill="#1a1a1a">'
-                + '<rect x="92" y="20" width="14" height="14"/><rect x="120" y="20" width="14" height="14"/><rect x="134" y="34" width="14" height="14"/>'
-                + '<rect x="92" y="48" width="28" height="14"/><rect x="134" y="62" width="14" height="14"/>'
-                + '<rect x="20" y="92" width="14" height="28"/><rect x="48" y="92" width="28" height="14"/><rect x="34" y="120" width="14" height="28"/>'
-                + '<rect x="62" y="134" width="14" height="14"/><rect x="168" y="92" width="28" height="14"/><rect x="208" y="92" width="14" height="28"/>'
-                + '<rect x="168" y="120" width="14" height="28"/><rect x="196" y="134" width="26" height="14"/>'
-                + '<rect x="92" y="168" width="14" height="28"/><rect x="120" y="168" width="28" height="14"/><rect x="168" y="168" width="28" height="14"/>'
-                + '<rect x="106" y="208" width="28" height="14"/><rect x="148" y="196" width="14" height="26"/><rect x="182" y="196" width="26" height="26"/>'
-                + '</g>'
-                + '<rect x="86" y="86" width="68" height="68" rx="14" fill="#1a1a1a"/>'
-                + '<rect x="90" y="90" width="60" height="60" rx="11" fill="none" stroke="#ffc107" stroke-width="2.5"/>'
-                + '<text x="120" y="116" text-anchor="middle" font-family="Roboto,Arial,sans-serif" font-size="11" font-weight="700" fill="#ffd54f">NGSB QR</text>'
-                + '<text x="120" y="134" text-anchor="middle" font-family="Roboto,Arial,sans-serif" font-size="10" fill="#ffffff">' + label + '</text>'
-                + '</svg>';
-            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-        }
-
-        function showToast(message) {
-            if (window.M && M.toast) {
-                M.toast({ html: message, displayLength: 2600 });
-            }
-        }
-
-        function findContactById(contactId) {
-            for (var i = 0; i < previewContacts.length; i++) {
-                if (previewContacts[i].id === contactId) return previewContacts[i];
-            }
-            return null;
-        }
-
-        function getFilteredSortedContacts() {
-            var q = state.searchQuery.trim().toLowerCase();
-            return previewContacts
-                .filter(function (c) {
-                    if (state.activeFilter === 'favorites' && !c.isFavorite) {
-                        return false;
-                    }
-                    if (!q) return true;
-                    var inName = (c.name || '').toLowerCase().indexOf(q) !== -1;
-                    var inPhone = (c.phoneNumber || '').toLowerCase().indexOf(q) !== -1;
-                    var inBanks = (c.banksSummary || []).some(function (b) {
-                        return b.toLowerCase().indexOf(q) !== -1;
-                    });
-                    var inChannels = (c.channels || []).some(function (ch) {
-                        return (ch.bankName || '').toLowerCase().indexOf(q) !== -1
-                            || (ch.accountNumber || '').toLowerCase().indexOf(q) !== -1;
-                    });
-                    return inName || inPhone || inBanks || inChannels;
-                })
-                .sort(function (a, b) {
-                    if (a.isFavorite !== b.isFavorite) {
-                        return a.isFavorite ? -1 : 1;
-                    }
-                    return (a.name || '').localeCompare(b.name || '');
-                });
-        }
-
-        function updateSummaryCounters() {
-            var total = previewContacts.length;
-            var favs = previewContacts.filter(function (c) { return c.isFavorite; }).length;
-            var totalChannels = previewContacts.reduce(function (sum, c) {
-                return sum + (c.channels ? c.channels.length : 0);
-            }, 0);
-
-            document.getElementById('heroTotalContacts').textContent = total;
-            document.getElementById('heroFavoriteContacts').textContent = favs;
-            document.getElementById('filterAllCount').textContent = total;
-            document.getElementById('filterFavCount').textContent = favs;
-            document.getElementById('heroChannelsSummary').textContent =
-                totalChannels + ' linked payment ' + (totalChannels === 1 ? 'channel' : 'channels') + ' synced with Android';
-        }
-
-        function renderContactsGrid() {
-            updateSummaryCounters();
-
-            var grid = document.getElementById('contactsGrid');
-            var emptyBox = document.getElementById('contactsEmptyState');
-            var heading = document.getElementById('contactsSectionHeading');
-            var list = getFilteredSortedContacts();
-
-            heading.textContent = state.activeFilter === 'favorites'
-                ? 'Favorite Recipients'
-                : 'Trusted Recipients';
-
-            if (list.length === 0) {
-                grid.innerHTML = '';
-                emptyBox.style.display = 'block';
-
-                var hasAnyContacts = previewContacts.length > 0;
-                var iconEl = document.getElementById('emptyStateIcon');
-                var titleEl = document.getElementById('emptyStateTitle');
-                var descEl = document.getElementById('emptyStateDesc');
-                var btnTextEl = document.getElementById('emptyStateActionText');
-                var btnEl = document.getElementById('emptyStateActionBtn');
-
-                if (!hasAnyContacts) {
-                    iconEl.textContent = 'contacts';
-                    titleEl.textContent = 'No saved contacts yet';
-                    descEl.textContent = 'Add your trusted recipients to store their GCash, Maya, and bank payment channels in one golden place.';
-                    btnTextEl.textContent = 'Add Your First Contact';
-                    btnEl.setAttribute('data-empty-action', 'add');
-                } else if (state.activeFilter === 'favorites' && !state.searchQuery.trim()) {
-                    iconEl.textContent = 'star_border';
-                    titleEl.textContent = 'No favorite contacts yet';
-                    descEl.textContent = 'Tap the star icon on any contact card to pin your most frequent recipients to the top.';
-                    btnTextEl.textContent = 'Show All Contacts';
-                    btnEl.setAttribute('data-empty-action', 'reset');
-                } else {
-                    iconEl.textContent = 'person_search';
-                    titleEl.textContent = 'No matching contacts found';
-                    descEl.textContent = 'Try searching with a different recipient name, phone number, or bank name.';
-                    btnTextEl.textContent = 'Clear Search & Filters';
-                    btnEl.setAttribute('data-empty-action', 'reset');
-                }
-                return;
-            }
-
-            emptyBox.style.display = 'none';
-
-            var html = list.map(function (c, idx) {
-                var initials = escapeHtml(getInitials(c.name));
-                var safeName = escapeHtml(c.name);
-                var safePhone = escapeHtml(c.phoneNumber || 'No phone number');
-                var delay = (Math.min(idx, 6) * 0.05).toFixed(2);
-                var channelCount = (c.channels || []).length;
-
-                var chipsHtml = (c.banksSummary && c.banksSummary.length > 0)
-                    ? c.banksSummary.map(function (bank) {
-                        return '<span class="contact-bank-chip">' + escapeHtml(bank) + '</span>';
-                    }).join('')
-                    : '<span class="contact-bank-chip empty-chip">No channels linked</span>';
-
-                return ''
-                    + '<div class="col s12 m6 l4">'
-                    + '  <div class="card-panel ngsb-card hover-lift contact-card z-depth-2' + (c.isFavorite ? ' is-favorite' : '') + '" style="animation-delay:' + delay + 's;">'
-                    + '    <div class="contact-card-body">'
-                    + '      <div class="contact-card-top">'
-                    + '        <div class="contact-avatar" aria-hidden="true">' + initials + '</div>'
-                    + '        <div class="contact-identity">'
-                    + '          <div class="contact-name" title="' + safeName + '">' + safeName + '</div>'
-                    + '          <div class="contact-phone"><i class="material-icons">phone</i><span>' + safePhone + '</span></div>'
-                    + '        </div>'
-                    + '        <button type="button" class="btn-fav-toggle' + (c.isFavorite ? ' active' : '') + '"'
-                    + '                data-action="toggle-favorite" data-id="' + escapeHtml(c.id) + '"'
-                    + '                title="' + (c.isFavorite ? 'Remove from favorites' : 'Pin to favorites') + '">'
-                    + '          <i class="material-icons">' + (c.isFavorite ? 'star' : 'star_border') + '</i>'
-                    + '        </button>'
-                    + '      </div>'
-                    + '      <div class="contact-banks-label">Payment Channels (' + channelCount + ')</div>'
-                    + '      <div class="contact-banks-wrap">' + chipsHtml + '</div>'
-                    + '    </div>'
-                    + '    <div class="contact-card-actions">'
-                    + '      <button type="button" class="btn-flat waves-effect contact-action-channels" data-action="channels" data-id="' + escapeHtml(c.id) + '">'
-                    + '        <i class="material-icons">account_balance_wallet</i><span>View Channels</span>'
-                    + '      </button>'
-                    + '      <button type="button" class="btn-flat waves-effect contact-action-edit" data-action="edit" data-id="' + escapeHtml(c.id) + '">'
-                    + '        <i class="material-icons">edit</i><span>Edit</span>'
-                    + '      </button>'
-                    + '      <button type="button" class="btn-flat waves-effect contact-action-delete" data-action="delete" data-id="' + escapeHtml(c.id) + '">'
-                    + '        <i class="material-icons">delete</i><span>Delete</span>'
-                    + '      </button>'
-                    + '    </div>'
-                    + '  </div>'
-                    + '</div>';
-            }).join('');
-
-            grid.innerHTML = html;
-        }
-
-        function openContactModal(contact) {
-            var isEdit = !!contact;
-            document.getElementById('contactIdInput').value = isEdit ? contact.id : '';
-            document.getElementById('contactNameInput').value = isEdit ? (contact.name || '') : '';
-            document.getElementById('contactPhoneInput').value = isEdit ? (contact.phoneNumber || '') : '';
-            document.getElementById('contactFavoriteInput').checked = isEdit ? !!contact.isFavorite : false;
-            document.getElementById('contactModalTitle').textContent = isEdit ? 'Edit Contact' : 'Add Contact';
-            document.getElementById('contactModalIcon').textContent = isEdit ? 'edit' : 'person_add';
-            document.getElementById('contactSaveBtnText').textContent = isEdit ? 'Update Contact' : 'Save Contact';
-
-            if (window.M && M.updateTextFields) {
-                M.updateTextFields();
-            }
-            if (modals.contact) {
-                modals.contact.open();
-            }
-        }
-
-        function renderChannelsModal(contact) {
-            if (!contact) return;
-
-            document.getElementById('channelsModalAvatar').textContent = getInitials(contact.name);
-            document.getElementById('channelsModalTitle').textContent = contact.name;
-            document.getElementById('channelsModalSubtitle').textContent =
-                (contact.phoneNumber ? contact.phoneNumber + ' \u2022 ' : '') + 'Payment Channels';
-
-            var channels = contact.channels || [];
-            document.getElementById('channelsCountChip').textContent =
-                channels.length + (channels.length === 1 ? ' Channel' : ' Channels');
-
-            var listEl = document.getElementById('channelsListContainer');
-            var emptyEl = document.getElementById('channelsEmptyBox');
-
-            if (channels.length === 0) {
-                listEl.innerHTML = '';
-                emptyEl.style.display = 'block';
-                return;
-            }
-
-            emptyEl.style.display = 'none';
-            listEl.innerHTML = channels.map(function (ch) {
-                var safeId = escapeHtml(ch.id);
-                var safeBank = escapeHtml(ch.bankName);
-                var safeType = escapeHtml(ch.type);
-                var safeNum = escapeHtml(ch.accountNumber);
-                var safeAccName = escapeHtml(ch.accountName);
-
-                return ''
-                    + '<div class="channel-item">'
-                    + '  <div class="channel-item-main">'
-                    + '    <div class="channel-type-icon"><i class="material-icons">' + getTypeIcon(ch.type) + '</i></div>'
-                    + '    <div style="min-width:0;">'
-                    + '      <div class="channel-title-row">'
-                    + '        <span class="channel-bank-name">' + safeBank + '</span>'
-                    + '        <span class="channel-type-pill ' + getTypePillClass(ch.type) + '">' + safeType + '</span>'
-                    + '      </div>'
-                    + '      <div class="channel-acc-number">' + safeNum + '</div>'
-                    + '      <div class="channel-acc-name">' + safeAccName + '</div>'
-                    + '    </div>'
-                    + '  </div>'
-                    + '  <div class="channel-item-actions">'
-                    + '    <button type="button" class="btn-channel-pill" data-ch-action="copy" data-number="' + safeNum + '">'
-                    + '      <i class="material-icons">content_copy</i><span>Copy</span>'
-                    + '    </button>'
-                    + '    <button type="button" class="btn-channel-pill' + (ch.hasQr ? ' has-qr' : '') + '" data-ch-action="qr" data-channel-id="' + safeId + '">'
-                    + '      <i class="material-icons">qr_code_2</i><span>' + (ch.hasQr ? 'View QR' : 'Add QR') + '</span>'
-                    + '    </button>'
-                    + '    <button type="button" class="btn-channel-pill btn-del-channel" data-ch-action="delete" data-channel-id="' + safeId + '" title="Remove channel">'
-                    + '      <i class="material-icons">delete_outline</i>'
-                    + '    </button>'
-                    + '  </div>'
-                    + '</div>';
-            }).join('');
-        }
-
-        function openChannelsModal(contactId) {
-            var contact = findContactById(contactId);
-            if (!contact) return;
-
-            state.activeContactId = contact.id;
-            renderChannelsModal(contact);
-
-            // Reset inline Add Channel form with helpful default account name
-            document.getElementById('channelBankNameInput').value = '';
-            document.getElementById('channelTypeSelect').value = 'E-Wallet';
-            document.getElementById('channelAccountNumberInput').value = '';
-            document.getElementById('channelAccountNameInput').value = contact.name || '';
-            if (window.M && M.updateTextFields) {
-                M.updateTextFields();
-            }
-
-            if (modals.channels) {
-                modals.channels.open();
-            }
-        }
-
-        function openChannelQrModal(contactId, channelId) {
-            var contact = findContactById(contactId);
-            if (!contact) return;
-            var channel = (contact.channels || []).filter(function (ch) { return ch.id === channelId; })[0];
-            if (!channel) return;
-
-            state.activeQrContactId = contactId;
-            state.activeQrChannelId = channelId;
-            state.pendingQrDataUrl = '';
-
-            document.getElementById('qrModalChannelType').textContent = (channel.type || 'Channel') + ' QR Code';
-            document.getElementById('qrModalChannelTitle').textContent = channel.bankName + ' QR';
-            document.getElementById('qrModalAccountInfo').textContent =
-                channel.accountName + ' \u2022 ' + channel.accountNumber;
-            document.getElementById('qrSchemaPathHint').textContent = 'qrImages/' + channel.id;
-
-            // Reset file input
-            document.getElementById('channelQrFileInput').value = '';
-            document.getElementById('channelQrFilePath').value = '';
-            document.getElementById('qrUploadPreviewWrap').style.display = 'none';
-
-            if (channel.hasQr) {
-                document.getElementById('qrPreviewImage').src = channel.qrDataUrl || buildDemoQrSvgDataUrl(channel);
-                document.getElementById('qrViewSection').style.display = 'block';
-                document.getElementById('qrUploadSection').style.display = 'none';
-            } else {
-                document.getElementById('qrViewSection').style.display = 'none';
-                document.getElementById('qrUploadSection').style.display = 'block';
-                document.getElementById('qrCancelUploadBtn').style.display = 'none';
-            }
-
-            if (modals.qr) {
-                modals.qr.open();
-            }
-        }
-
-        function copyToClipboard(text) {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(function () {
-                    showToast('Account number copied: ' + escapeHtml(text));
-                }).catch(function () {
-                    fallbackCopy(text);
-                });
-            } else {
-                fallbackCopy(text);
-            }
-        }
-
-        function fallbackCopy(text) {
-            var ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                showToast('Account number copied: ' + escapeHtml(text));
-            } catch (err) {
-                showToast('Unable to copy automatically.');
-            }
-            document.body.removeChild(ta);
-        }
-
-        function deleteContactWithConfirm(contactId) {
-            var contact = findContactById(contactId);
-            if (!contact) return;
-
-            var performDelete = function () {
-                previewContacts = previewContacts.filter(function (c) { return c.id !== contactId; });
-                renderContactsGrid();
-                showToast('Removed ' + escapeHtml(contact.name) + ' from contacts.');
+            var state = {
+                activeFilter: "all",
+                searchQuery: "",
+                activeContactId: null,
+                activeChannelId: null,
+                activeChannelHasQr: false,
+                viewMode: localStorage.getItem("ngsb_contacts_view") === "table" ? "table" : "cards"
             };
 
-            if (window.Swal) {
-                Swal.fire({
-                    title: 'Delete Contact?',
-                    text: 'Remove "' + contact.name + '" and all linked payment channels?',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#d32f2f',
-                    cancelButtonColor: '#757575',
-                    confirmButtonText: 'Yes, Delete'
-                }).then(function (res) {
-                    if (res.isConfirmed) {
-                        performDelete();
-                    }
-                });
-            } else if (window.confirm('Delete "' + contact.name + '" and all linked payment channels?')) {
-                performDelete();
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', function () {
-            if (window.M && M.Modal) {
-                modals.contact = M.Modal.init(document.getElementById('contactModal'));
-                modals.channels = M.Modal.init(document.getElementById('channelsModal'));
-                modals.qr = M.Modal.init(document.getElementById('channelQrModal'));
+            function escapeHtml(str) {
+                return String(str || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
             }
 
-            // Search Input Events
-            var searchInput = document.getElementById('contactsSearchInput');
-            var searchClearBtn = document.getElementById('contactsSearchClear');
+            function getInitials(name) {
+                var parts = String(name || "?").trim().split(/\s+/);
+                if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+                return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+            }
 
-            searchInput.addEventListener('input', function () {
-                state.searchQuery = searchInput.value;
-                searchClearBtn.classList.toggle('visible', state.searchQuery.length > 0);
-                renderContactsGrid();
-            });
+            function getTypeIcon(type) {
+                if (type === "E-Wallet") return "account_balance_wallet";
+                return "account_balance";
+            }
 
-            searchClearBtn.addEventListener('click', function () {
-                searchInput.value = '';
-                state.searchQuery = '';
-                searchClearBtn.classList.remove('visible');
-                renderContactsGrid();
-                searchInput.focus();
-            });
+            function getTypePillClass(type) {
+                if (type === "E-Wallet") return "type-ewallet";
+                if (type === "E-Bank") return "type-ebank";
+                return "type-bank";
+            }
 
-            // Filter Pill Events
-            var filterBtns = document.querySelectorAll('.contacts-filter-pill');
-            filterBtns.forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    filterBtns.forEach(function (b) { b.classList.remove('active'); });
-                    btn.classList.add('active');
-                    state.activeFilter = btn.getAttribute('data-filter') || 'all';
-                    renderContactsGrid();
-                });
-            });
+            function showToast(msg) {
+                if (window.M && M.toast) M.toast({ html: escapeHtml(msg), displayLength: 2200 });
+            }
 
-            // Add Contact Button
-            document.getElementById('openAddContactBtn').addEventListener('click', function () {
-                openContactModal(null);
-            });
-
-            // Empty State Action Button
-            document.getElementById('emptyStateActionBtn').addEventListener('click', function () {
-                var action = this.getAttribute('data-empty-action');
-                if (action === 'add') {
-                    openContactModal(null);
-                } else {
-                    searchInput.value = '';
-                    state.searchQuery = '';
-                    searchClearBtn.classList.remove('visible');
-                    state.activeFilter = 'all';
-                    filterBtns.forEach(function (b) {
-                        b.classList.toggle('active', b.getAttribute('data-filter') === 'all');
-                    });
-                    renderContactsGrid();
+            function requireLogin() {
+                if (!uid) {
+                    Swal.fire({ title: "Not Logged In", text: "Please log in first to manage contacts.", icon: "warning" });
+                    return false;
                 }
-            });
+                return true;
+            }
 
-            // Contact Grid Event Delegation (Favorite, View Channels, Edit, Delete)
-            document.getElementById('contactsGrid').addEventListener('click', function (e) {
-                var btn = e.target.closest('[data-action]');
-                if (!btn) return;
-                var action = btn.getAttribute('data-action');
-                var id = btn.getAttribute('data-id');
-
-                if (action === 'toggle-favorite') {
-                    var c = findContactById(id);
-                    if (c) {
-                        c.isFavorite = !c.isFavorite;
-                        renderContactsGrid();
-                        showToast(c.isFavorite
-                            ? 'Pinned ' + escapeHtml(c.name) + ' to favorites.'
-                            : 'Removed ' + escapeHtml(c.name) + ' from favorites.');
-                    }
-                } else if (action === 'channels') {
-                    openChannelsModal(id);
-                } else if (action === 'edit') {
-                    openContactModal(findContactById(id));
-                } else if (action === 'delete') {
-                    deleteContactWithConfirm(id);
+            function findContactById(id) {
+                for (var i = 0; i < contacts.length; i++) {
+                    if (contacts[i].id === id) return contacts[i];
                 }
-            });
+                return null;
+            }
 
-            // Save Contact Form (Add / Edit)
-            document.getElementById('contactForm').addEventListener('submit', function (e) {
-                e.preventDefault();
-                var id = document.getElementById('contactIdInput').value.trim();
-                var name = document.getElementById('contactNameInput').value.trim();
-                var phone = document.getElementById('contactPhoneInput').value.trim();
-                var isFav = document.getElementById('contactFavoriteInput').checked;
-
-                if (!name) {
-                    if (window.Swal) {
-                        Swal.fire({ icon: 'warning', title: 'Name Required', text: 'Please enter the recipient\'s name.' });
-                    } else {
-                        showToast('Please enter the recipient\'s name.');
-                    }
-                    return;
+            function findChannelById(id) {
+                for (var i = 0; i < activeChannels.length; i++) {
+                    if (activeChannels[i].id === id) return activeChannels[i];
                 }
+                return null;
+            }
 
-                if (id) {
-                    var existing = findContactById(id);
-                    if (existing) {
-                        existing.name = name;
-                        existing.phoneNumber = phone;
-                        existing.isFavorite = isFav;
-                    }
-                    showToast('Updated contact: ' + escapeHtml(name));
-                } else {
-                    previewContacts.unshift({
-                        id: 'ct-' + Date.now(),
-                        name: name,
-                        phoneNumber: phone,
-                        isFavorite: isFav,
-                        banksSummary: [],
-                        channels: []
-                    });
-                    showToast('Added contact: ' + escapeHtml(name));
-                }
-
-                renderContactsGrid();
-                if (modals.contact) {
-                    modals.contact.close();
-                }
-            });
-
-            // Channels List Actions (Copy, View/Add QR, Delete)
-            document.getElementById('channelsListContainer').addEventListener('click', function (e) {
-                var btn = e.target.closest('[data-ch-action]');
-                if (!btn) return;
-                var action = btn.getAttribute('data-ch-action');
-
-                if (action === 'copy') {
-                    copyToClipboard(btn.getAttribute('data-number') || '');
-                } else if (action === 'qr') {
-                    openChannelQrModal(state.activeContactId, btn.getAttribute('data-channel-id'));
-                } else if (action === 'delete') {
-                    var channelId = btn.getAttribute('data-channel-id');
-                    var contact = findContactById(state.activeContactId);
-                    if (!contact) return;
-                    contact.channels = (contact.channels || []).filter(function (ch) { return ch.id !== channelId; });
-                    rebuildBanksSummary(contact);
-                    renderChannelsModal(contact);
-                    renderContactsGrid();
-                    showToast('Payment channel removed.');
-                }
-            });
-
-            // Inline Add Channel Form
-            document.getElementById('addChannelForm').addEventListener('submit', function (e) {
-                e.preventDefault();
-                var contact = findContactById(state.activeContactId);
-                if (!contact) return;
-
-                var bankName = document.getElementById('channelBankNameInput').value.trim();
-                var type = document.getElementById('channelTypeSelect').value;
-                var accNum = document.getElementById('channelAccountNumberInput').value.trim();
-                var accName = document.getElementById('channelAccountNameInput').value.trim();
-
-                if (!bankName || !accNum || !accName) {
-                    if (window.Swal) {
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Missing Channel Details',
-                            text: 'Please fill in the bank/e-wallet name, account number, and account name.'
+            function getFilteredSortedContacts() {
+                var q = state.searchQuery.trim().toLowerCase();
+                return contacts
+                    .filter(function (c) {
+                        if (state.activeFilter === "favorites" && !c.isFavorite) return false;
+                        if (!q) return true;
+                        var inName = (c.name || "").toLowerCase().indexOf(q) !== -1;
+                        var inPhone = (c.phoneNumber || "").toLowerCase().indexOf(q) !== -1;
+                        var inBanks = (c.banksSummary || []).some(function (b) {
+                            return (b || "").toLowerCase().indexOf(q) !== -1;
                         });
+                        return inName || inPhone || inBanks;
+                    })
+                    .sort(function (a, b) {
+                        if (!!a.isFavorite !== !!b.isFavorite) return a.isFavorite ? -1 : 1;
+                        return (a.name || "").localeCompare(b.name || "");
+                    });
+            }
+
+            function updateSummaryCounters() {
+                var total = contacts.length;
+                var favs = contacts.filter(function (c) { return c.isFavorite; }).length;
+                var totalBanks = contacts.reduce(function (sum, c) {
+                    return sum + (c.banksSummary ? c.banksSummary.length : 0);
+                }, 0);
+
+                document.getElementById("heroTotalContacts").textContent = total;
+                document.getElementById("heroFavoriteContacts").textContent = favs;
+                document.getElementById("filterAllCount").textContent = total;
+                document.getElementById("filterFavCount").textContent = favs;
+                document.getElementById("heroChannelsSummary").textContent =
+                    totalBanks + " linked bank " + (totalBanks === 1 ? "summary" : "summaries") + " synced with Android";
+            }
+
+            function renderContactsTable(list) {
+                var tableEl = document.getElementById("contactsDataTable");
+                var tbody = document.getElementById("contactsTableBody");
+                if (!tableEl || !tbody) return;
+
+                if (window.jQuery && $.fn.DataTable && $.fn.DataTable.isDataTable("#contactsDataTable")) {
+                    $("#contactsDataTable").DataTable().destroy();
+                }
+
+                tbody.innerHTML = list.map(function (c) {
+                    var safeId = escapeHtml(c.id);
+                    var safeName = escapeHtml(c.name);
+                    var safePhone = escapeHtml(c.phoneNumber || "-");
+                    var banks = c.banksSummary || [];
+                    var chipsHtml = banks.length > 0
+                        ? banks.map(function (b) { return '<span class="contact-bank-chip" style="margin:2px;">' + escapeHtml(b) + '</span>'; }).join("")
+                        : '<span class="grey-text">None</span>';
+                    var favIcon = c.isFavorite ? "star" : "star_border";
+                    var favClass = c.isFavorite ? " active" : "";
+
+                    return ''
+                        + '<tr>'
+                        + '  <td><strong>' + safeName + '</strong></td>'
+                        + '  <td>' + safePhone + '</td>'
+                        + '  <td>' + chipsHtml + '</td>'
+                        + '  <td data-order="' + (c.isFavorite ? '1' : '0') + '">'
+                        + '    <button type="button" class="btn-fav-toggle' + favClass + '" data-action="toggle-favorite" data-id="' + safeId + '" title="Toggle favorite">'
+                        + '      <i class="material-icons">' + favIcon + '</i>'
+                        + '    </button>'
+                        + '  </td>'
+                        + '  <td style="white-space:nowrap;">'
+                        + '    <button type="button" class="btn-flat waves-effect blue-text text-darken-2" style="padding:0 8px; height:32px; line-height:32px;" data-action="channels" data-id="' + safeId + '" title="View Channels">'
+                        + '      <i class="material-icons" style="font-size:18px; vertical-align:middle;">account_balance_wallet</i>'
+                        + '    </button>'
+                        + '    <button type="button" class="btn-flat waves-effect amber-text text-darken-3" style="padding:0 8px; height:32px; line-height:32px;" data-action="edit" data-id="' + safeId + '" title="Edit">'
+                        + '      <i class="material-icons" style="font-size:18px; vertical-align:middle;">edit</i>'
+                        + '    </button>'
+                        + '    <button type="button" class="btn-flat waves-effect red-text text-darken-2" style="padding:0 8px; height:32px; line-height:32px;" data-action="delete" data-id="' + safeId + '" title="Delete">'
+                        + '      <i class="material-icons" style="font-size:18px; vertical-align:middle;">delete</i>'
+                        + '    </button>'
+                        + '  </td>'
+                        + '</tr>';
+                }).join("");
+
+                if (window.jQuery && $.fn.DataTable) {
+                    $("#contactsDataTable").DataTable({
+                        pageLength: 5,
+                        lengthMenu: [5, 10, 25],
+                        order: [[3, "desc"], [0, "asc"]],
+                        columnDefs: [{ orderable: false, targets: [4] }]
+                    });
+                }
+            }
+
+            function renderContactsGrid() {
+                updateSummaryCounters();
+
+                var grid = document.getElementById("contactsGrid");
+                var tableWrap = document.getElementById("contactsTableWrap");
+                var emptyBox = document.getElementById("contactsEmptyState");
+                var heading = document.getElementById("contactsSectionHeading");
+                var list = getFilteredSortedContacts();
+
+                document.getElementById("viewCardsBtn").classList.toggle("active", state.viewMode === "cards");
+                document.getElementById("viewTableBtn").classList.toggle("active", state.viewMode === "table");
+
+                heading.textContent = state.activeFilter === "favorites" ? "Favorite Recipients" : "Trusted Recipients";
+
+                if (state.viewMode === "table") {
+                    grid.style.display = "none";
+                    emptyBox.style.display = "none";
+                    tableWrap.style.display = "block";
+                    renderContactsTable(list);
+                    return;
+                }
+
+                tableWrap.style.display = "none";
+                grid.style.display = "";
+
+                if (list.length === 0) {
+                    grid.innerHTML = "";
+                    emptyBox.style.display = "block";
+
+                    var iconEl = document.getElementById("emptyStateIcon");
+                    var titleEl = document.getElementById("emptyStateTitle");
+                    var descEl = document.getElementById("emptyStateDesc");
+                    var btnTextEl = document.getElementById("emptyStateActionText");
+                    var btnEl = document.getElementById("emptyStateActionBtn");
+
+                    if (contacts.length === 0) {
+                        iconEl.textContent = "contacts";
+                        titleEl.textContent = "No saved contacts yet";
+                        descEl.textContent = "Add your trusted recipients to store their GCash, Maya, and bank payment channels.";
+                        btnTextEl.textContent = "Add Your First Contact";
+                        btnEl.setAttribute("data-empty-action", "add");
+                    } else if (state.activeFilter === "favorites" && !state.searchQuery.trim()) {
+                        iconEl.textContent = "star_border";
+                        titleEl.textContent = "No favorite contacts yet";
+                        descEl.textContent = "Tap the star icon on any contact card to pin your most frequent recipients to the top.";
+                        btnTextEl.textContent = "Show All Contacts";
+                        btnEl.setAttribute("data-empty-action", "reset");
                     } else {
-                        showToast('Please complete all required channel fields.');
+                        iconEl.textContent = "person_search";
+                        titleEl.textContent = "No matching contacts found";
+                        descEl.textContent = "Try searching with a different name, phone number, or bank.";
+                        btnTextEl.textContent = "Clear Search & Filters";
+                        btnEl.setAttribute("data-empty-action", "reset");
                     }
                     return;
                 }
 
-                contact.channels = contact.channels || [];
-                contact.channels.push({
-                    id: 'ch-' + Date.now(),
-                    bankName: bankName,
-                    type: type,
-                    accountNumber: accNum,
-                    accountName: accName,
-                    hasQr: false
-                });
-                rebuildBanksSummary(contact);
+                emptyBox.style.display = "none";
 
-                document.getElementById('channelBankNameInput').value = '';
-                document.getElementById('channelAccountNumberInput').value = '';
-                if (window.M && M.updateTextFields) {
-                    M.updateTextFields();
+                grid.innerHTML = list.map(function (c, idx) {
+                    var initials = escapeHtml(getInitials(c.name));
+                    var safeName = escapeHtml(c.name);
+                    var safePhone = escapeHtml(c.phoneNumber || "No phone number");
+                    var delay = (Math.min(idx, 6) * 0.05).toFixed(2);
+                    var banks = c.banksSummary || [];
+
+                    var chipsHtml = banks.length > 0
+                        ? banks.map(function (b) { return '<span class="contact-bank-chip">' + escapeHtml(b) + '</span>'; }).join("")
+                        : '<span class="contact-bank-chip empty-chip">No channels linked</span>';
+
+                    return ''
+                        + '<div class="col s12 m6 l4">'
+                        + '  <div class="card-panel ngsb-card hover-lift contact-card z-depth-2' + (c.isFavorite ? ' is-favorite' : '') + '" style="animation-delay:' + delay + 's;">'
+                        + '    <div class="contact-card-body">'
+                        + '      <div class="contact-card-top">'
+                        + '        <div class="contact-avatar" aria-hidden="true">' + initials + '</div>'
+                        + '        <div class="contact-identity">'
+                        + '          <div class="contact-name" title="' + safeName + '">' + safeName + '</div>'
+                        + '          <div class="contact-phone"><i class="material-icons">phone</i><span>' + safePhone + '</span></div>'
+                        + '        </div>'
+                        + '        <button type="button" class="btn-fav-toggle' + (c.isFavorite ? ' active' : '') + '"'
+                        + '                data-action="toggle-favorite" data-id="' + escapeHtml(c.id) + '"'
+                        + '                title="' + (c.isFavorite ? 'Remove from favorites' : 'Pin to favorites') + '">'
+                        + '          <i class="material-icons">' + (c.isFavorite ? 'star' : 'star_border') + '</i>'
+                        + '        </button>'
+                        + '      </div>'
+                        + '      <div class="contact-banks-label">Payment Channels (' + banks.length + ')</div>'
+                        + '      <div class="contact-banks-wrap">' + chipsHtml + '</div>'
+                        + '    </div>'
+                        + '    <div class="contact-card-actions">'
+                        + '      <button type="button" class="btn-flat waves-effect contact-action-channels" data-action="channels" data-id="' + escapeHtml(c.id) + '">'
+                        + '        <i class="material-icons">account_balance_wallet</i><span>View Channels</span>'
+                        + '      </button>'
+                        + '      <button type="button" class="btn-flat waves-effect contact-action-edit" data-action="edit" data-id="' + escapeHtml(c.id) + '">'
+                        + '        <i class="material-icons">edit</i><span>Edit</span>'
+                        + '      </button>'
+                        + '      <button type="button" class="btn-flat waves-effect contact-action-delete" data-action="delete" data-id="' + escapeHtml(c.id) + '">'
+                        + '        <i class="material-icons">delete</i><span>Delete</span>'
+                        + '      </button>'
+                        + '    </div>'
+                        + '  </div>'
+                        + '</div>';
+                }).join("");
+            }
+
+            // --- LIVE FIRESTORE CALLS ---
+            function loadContacts() {
+                if (!uid) {
+                    contacts = [];
+                    renderContactsGrid();
+                    return;
                 }
+                $.getJSON("/NGSB/GetContactsFirebase", { uid: uid }, function (data) {
+                    contacts = Array.isArray(data) ? data : [];
+                    renderContactsGrid();
+                }).fail(function () {
+                    Swal.fire({ title: "Error", text: "Failed to load contacts from Firebase.", icon: "error" });
+                });
+            }
 
-                renderChannelsModal(contact);
-                renderContactsGrid();
-                showToast('Added ' + escapeHtml(bankName) + ' channel.');
-            });
+            function loadChannels(contactId) {
+                var listEl = document.getElementById("channelsListContainer");
+                var emptyEl = document.getElementById("channelsEmptyBox");
+                listEl.innerHTML = '<p class="grey-text center-align">Loading channels...</p>';
+                emptyEl.style.display = "none";
 
-            // Channel QR Modal Interactions
-            document.getElementById('qrReplaceBtn').addEventListener('click', function () {
-                document.getElementById('qrViewSection').style.display = 'none';
-                document.getElementById('qrUploadSection').style.display = 'block';
-                document.getElementById('qrCancelUploadBtn').style.display = 'inline-block';
-            });
+                $.getJSON("/NGSB/GetChannelsFirebase", { uid: uid, contactId: contactId }, function (data) {
+                    activeChannels = Array.isArray(data) ? data : [];
+                    renderChannelsList();
+                }).fail(function () {
+                    listEl.innerHTML = '<p class="red-text center-align">Failed to load channels.</p>';
+                });
+            }
 
-            document.getElementById('qrCancelUploadBtn').addEventListener('click', function () {
-                document.getElementById('qrUploadSection').style.display = 'none';
-                document.getElementById('qrViewSection').style.display = 'block';
-            });
+            function renderChannelsList() {
+                document.getElementById("channelsCountChip").textContent =
+                    activeChannels.length + (activeChannels.length === 1 ? " Channel" : " Channels");
 
-            document.getElementById('qrRemoveBtn').addEventListener('click', function () {
-                var contact = findContactById(state.activeQrContactId);
-                if (!contact) return;
-                var channel = (contact.channels || []).filter(function (ch) { return ch.id === state.activeQrChannelId; })[0];
-                if (!channel) return;
+                var listEl = document.getElementById("channelsListContainer");
+                var emptyEl = document.getElementById("channelsEmptyBox");
 
-                channel.hasQr = false;
-                channel.qrDataUrl = '';
-                renderChannelsModal(contact);
-                openChannelQrModal(contact.id, channel.id);
-                showToast('QR code removed.');
-            });
-
-            document.getElementById('channelQrFileInput').addEventListener('change', function () {
-                var file = this.files && this.files[0];
-                if (!file) return;
-                var reader = new FileReader();
-                reader.onload = function (evt) {
-                    state.pendingQrDataUrl = evt.target.result;
-                    document.getElementById('qrUploadPreviewImg').src = state.pendingQrDataUrl;
-                    document.getElementById('qrUploadPreviewWrap').style.display = 'block';
-                };
-                reader.readAsDataURL(file);
-            });
-
-            document.getElementById('qrSaveUploadBtn').addEventListener('click', function () {
-                var contact = findContactById(state.activeQrContactId);
-                if (!contact) return;
-                var channel = (contact.channels || []).filter(function (ch) { return ch.id === state.activeQrChannelId; })[0];
-                if (!channel) return;
-
-                if (!state.pendingQrDataUrl) {
-                    showToast('Please select a QR image file first.');
+                if (activeChannels.length === 0) {
+                    listEl.innerHTML = "";
+                    emptyEl.style.display = "block";
                     return;
                 }
 
-                channel.hasQr = true;
-                channel.qrDataUrl = state.pendingQrDataUrl;
-                renderChannelsModal(contact);
-                openChannelQrModal(contact.id, channel.id);
-                showToast('QR code attached (preview).');
-            });
+                emptyEl.style.display = "none";
+                listEl.innerHTML = activeChannels.map(function (ch) {
+                    var safeId = escapeHtml(ch.id);
+                    var safeBank = escapeHtml(ch.bankName);
+                    var safeType = escapeHtml(ch.type);
+                    var safeNum = escapeHtml(ch.accountNumber);
+                    var safeAccName = escapeHtml(ch.accountName);
 
-            // Initial Render
-            renderContactsGrid();
-        });
-    })();
+                    return ''
+                        + '<div class="channel-item">'
+                        + '  <div class="channel-item-main">'
+                        + '    <div class="channel-type-icon"><i class="material-icons">' + getTypeIcon(ch.type) + '</i></div>'
+                        + '    <div style="min-width:0;">'
+                        + '      <div class="channel-title-row">'
+                        + '        <span class="channel-bank-name">' + safeBank + '</span>'
+                        + '        <span class="channel-type-pill ' + getTypePillClass(ch.type) + '">' + safeType + '</span>'
+                        + '      </div>'
+                        + '      <div class="channel-acc-number">' + safeNum + '</div>'
+                        + '      <div class="channel-acc-name">' + safeAccName + '</div>'
+                        + '    </div>'
+                        + '  </div>'
+                        + '  <div class="channel-item-actions">'
+                        + '    <button type="button" class="btn-channel-pill" data-ch-action="copy" data-number="' + safeNum + '">'
+                        + '      <i class="material-icons">content_copy</i><span>Copy</span>'
+                        + '    </button>'
+                        + '    <button type="button" class="btn-channel-pill' + (ch.hasQr ? ' has-qr' : '') + '" data-ch-action="qr" data-channel-id="' + safeId + '">'
+                        + '      <i class="material-icons">qr_code_2</i><span>' + (ch.hasQr ? 'View QR' : 'Add QR') + '</span>'
+                        + '    </button>'
+                        + '    <button type="button" class="btn-channel-pill btn-del-channel" data-ch-action="delete" data-channel-id="' + safeId + '" title="Remove channel">'
+                        + '      <i class="material-icons">delete_outline</i>'
+                        + '    </button>'
+                        + '  </div>'
+                        + '</div>';
+                }).join("");
+            }
+
+            function openContactModal(contact) {
+                if (!requireLogin()) return;
+                var isEdit = !!contact;
+                document.getElementById("contactIdInput").value = isEdit ? contact.id : "";
+                document.getElementById("contactNameInput").value = isEdit ? (contact.name || "") : "";
+                document.getElementById("contactPhoneInput").value = isEdit ? (contact.phoneNumber || "") : "";
+                document.getElementById("contactFavoriteInput").checked = isEdit ? !!contact.isFavorite : false;
+                document.getElementById("contactModalTitle").textContent = isEdit ? "Edit Contact" : "Add Contact";
+                document.getElementById("contactModalIcon").textContent = isEdit ? "edit" : "person_add";
+                document.getElementById("contactSaveBtnText").textContent = isEdit ? "Update Contact" : "Save Contact";
+                if (window.M && M.updateTextFields) M.updateTextFields();
+                if (modals.contact) modals.contact.open();
+            }
+
+            function openChannelsModal(contactId) {
+                var contact = findContactById(contactId);
+                if (!contact) return;
+
+                state.activeContactId = contact.id;
+                document.getElementById("channelsModalAvatar").textContent = getInitials(contact.name);
+                document.getElementById("channelsModalTitle").textContent = contact.name;
+                document.getElementById("channelsModalSubtitle").textContent =
+                    (contact.phoneNumber ? contact.phoneNumber + " \u2022 " : "") + "Payment Channels";
+
+                document.getElementById("channelBankNameInput").value = "";
+                document.getElementById("channelTypeSelect").value = "E-Wallet";
+                document.getElementById("channelAccountNumberInput").value = "";
+                document.getElementById("channelAccountNameInput").value = contact.name || "";
+                if (window.M && M.updateTextFields) M.updateTextFields();
+
+                loadChannels(contact.id);
+                if (modals.channels) modals.channels.open();
+            }
+
+            function destroyQrCropper() {
+                if (qrCropper) {
+                    qrCropper.destroy();
+                    qrCropper = null;
+                }
+                document.getElementById("channelQrFileInput").value = "";
+                document.getElementById("channelQrFilePath").value = "";
+                document.getElementById("qrUploadPreviewWrap").style.display = "none";
+                document.getElementById("qrUploadPreviewImg").src = "";
+            }
+
+            function openChannelQrModal(channelId) {
+                var channel = findChannelById(channelId);
+                if (!channel) return;
+
+                destroyQrCropper();
+                state.activeChannelId = channel.id;
+                state.activeChannelHasQr = !!channel.hasQr;
+
+                document.getElementById("qrModalChannelTitle").textContent = channel.bankName + " QR";
+                document.getElementById("qrModalChannelType").textContent = (channel.type || "Channel") + " QR Code";
+                document.getElementById("qrModalAccountInfo").textContent =
+                    channel.accountName + " \u2022 " + channel.accountNumber;
+                document.getElementById("qrSchemaPathHint").textContent = "qrImages/" + channel.id;
+
+                var viewSec = document.getElementById("qrViewSection");
+                var uploadSec = document.getElementById("qrUploadSection");
+                var cancelBtn = document.getElementById("qrCancelUploadBtn");
+
+                if (channel.hasQr) {
+                    viewSec.style.display = "block";
+                    uploadSec.style.display = "none";
+                    cancelBtn.style.display = "inline-block";
+                    document.getElementById("qrPreviewImage").src = "";
+
+                    $.getJSON("/NGSB/GetQrFirebase", { uid: uid, qrId: channel.id }, function (res) {
+                        if (res && res.found && res.qrBase64) {
+                            document.getElementById("qrPreviewImage").src = "data:image/jpeg;base64," + res.qrBase64;
+                        } else {
+                            viewSec.style.display = "none";
+                            uploadSec.style.display = "block";
+                            cancelBtn.style.display = "none";
+                        }
+                    });
+                } else {
+                    viewSec.style.display = "none";
+                    uploadSec.style.display = "block";
+                    cancelBtn.style.display = "none";
+                }
+
+                if (modals.qr) modals.qr.open();
+            }
+
+            // --- INIT ---
+            document.addEventListener("DOMContentLoaded", function () {
+                if (window.M && M.Modal) {
+                    modals.contact = M.Modal.init(document.getElementById("contactModal"));
+                    modals.channels = M.Modal.init(document.getElementById("channelsModal"));
+                    modals.qr = M.Modal.init(document.getElementById("channelQrModal"), {
+                        onCloseEnd: destroyQrCropper
+                    });
+                }
+
+                var searchInput = document.getElementById("contactsSearchInput");
+                var searchClearBtn = document.getElementById("contactsSearchClear");
+                searchInput.addEventListener("input", function () {
+                    state.searchQuery = this.value;
+                    searchClearBtn.style.display = this.value ? "flex" : "none";
+                    renderContactsGrid();
+                });
+                searchClearBtn.addEventListener("click", function () {
+                    state.searchQuery = "";
+                    searchInput.value = "";
+                    searchClearBtn.style.display = "none";
+                    renderContactsGrid();
+                });
+
+                document.querySelectorAll(".contacts-filter-pill").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        document.querySelectorAll(".contacts-filter-pill").forEach(function (b) { b.classList.remove("active"); });
+                        this.classList.add("active");
+                        state.activeFilter = this.getAttribute("data-filter");
+                        renderContactsGrid();
+                    });
+                });
+
+                document.getElementById("openAddContactBtn").addEventListener("click", function () {
+                    openContactModal(null);
+                });
+
+                document.getElementById("emptyStateActionBtn").addEventListener("click", function () {
+                    if (this.getAttribute("data-empty-action") === "add") {
+                        openContactModal(null);
+                    } else {
+                        state.activeFilter = "all";
+                        state.searchQuery = "";
+                        searchInput.value = "";
+                        searchClearBtn.style.display = "none";
+                        document.querySelectorAll(".contacts-filter-pill").forEach(function (b) {
+                            b.classList.toggle("active", b.getAttribute("data-filter") === "all");
+                        });
+                        renderContactsGrid();
+                    }
+                });
+
+                // Save Contact (Create or Update)
+                document.getElementById("contactForm").addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    if (!requireLogin()) return;
+
+                    var id = document.getElementById("contactIdInput").value.trim();
+                    var name = document.getElementById("contactNameInput").value.trim();
+                    var phone = document.getElementById("contactPhoneInput").value.trim();
+                    var isFav = document.getElementById("contactFavoriteInput").checked;
+
+                    if (!name) {
+                        Swal.fire({ title: "Warning", text: "Please enter the contact's full name *", icon: "warning" });
+                        return;
+                    }
+
+                    var url = id ? "/NGSB/UpdateContactFirebase" : "/NGSB/CreateContactFirebase";
+                    var payload = { uid: uid, name: name, phoneNumber: phone, isFavorite: isFav };
+                    if (id) payload.contactId = id;
+
+                    $.post(url, payload, function (res) {
+                        if (res && res.success) {
+                            if (modals.contact) modals.contact.close();
+                            Swal.fire({ title: "Success!", text: res.message, icon: "success" });
+                            loadContacts();
+                        } else {
+                            Swal.fire({ title: "Error", text: (res && res.message) || "Save failed.", icon: "error" });
+                        }
+                    });
+                });
+
+                // View mode toggle (Cards vs DataTables Table)
+                document.querySelectorAll(".contacts-view-btn").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        state.viewMode = this.getAttribute("data-view");
+                        localStorage.setItem("ngsb_contacts_view", state.viewMode);
+                        renderContactsGrid();
+                    });
+                });
+
+                // Shared Contact Action Handler (Works for both Card Grid and DataTable!)
+                function handleContactAction(e) {
+                    var btn = e.target.closest("[data-action]");
+                    if (!btn) return;
+                    var action = btn.getAttribute("data-action");
+                    var id = btn.getAttribute("data-id");
+                    var contact = findContactById(id);
+                    if (!contact) return;
+
+                    if (action === "toggle-favorite") {
+                        $.post("/NGSB/UpdateContactFirebase", {
+                            uid: uid,
+                            contactId: contact.id,
+                            name: contact.name,
+                            phoneNumber: contact.phoneNumber || "",
+                            isFavorite: !contact.isFavorite
+                        }, function (res) {
+                            if (res && res.success) loadContacts();
+                        });
+                    } else if (action === "channels") {
+                        openChannelsModal(id);
+                    } else if (action === "edit") {
+                        openContactModal(contact);
+                    } else if (action === "delete") {
+                        Swal.fire({
+                            title: "Delete Contact?",
+                            text: "This will also delete all payment channels and QR images for " + contact.name + ".",
+                            icon: "warning",
+                            showCancelButton: true,
+                            confirmButtonColor: "#d32f2f",
+                            confirmButtonText: "Yes, delete"
+                        }).then(function (r) {
+                            if (!r.isConfirmed) return;
+                            $.post("/NGSB/DeleteContactFirebase", { uid: uid, contactId: contact.id }, function (res) {
+                                if (res && res.success) {
+                                    Swal.fire({ title: "Deleted!", text: res.message, icon: "success" });
+                                    loadContacts();
+                                }
+                            });
+                        });
+                    }
+                }
+
+                document.getElementById("contactsGrid").addEventListener("click", handleContactAction);
+                document.getElementById("contactsDataTable").addEventListener("click", handleContactAction);
+
+                // Add Payment Channel
+                document.getElementById("addChannelForm").addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    if (!state.activeContactId) return;
+
+                    var bankName = document.getElementById("channelBankNameInput").value.trim();
+                    var type = document.getElementById("channelTypeSelect").value;
+                    var accNum = document.getElementById("channelAccountNumberInput").value.trim();
+                    var accName = document.getElementById("channelAccountNameInput").value.trim();
+
+                    if (!bankName || !accNum) {
+                        Swal.fire({ title: "Warning", text: "Please enter Bank Name and Account Number *", icon: "warning" });
+                        return;
+                    }
+
+                    $.post("/NGSB/CreateChannelFirebase", {
+                        uid: uid,
+                        contactId: state.activeContactId,
+                        bankName: bankName,
+                        type: type,
+                        accountNumber: accNum,
+                        accountName: accName
+                    }, function (res) {
+                        if (res && res.success) {
+                            document.getElementById("channelBankNameInput").value = "";
+                            document.getElementById("channelAccountNumberInput").value = "";
+                            showToast("Payment channel added!");
+                            loadChannels(state.activeContactId);
+                            loadContacts(); // Refresh banksSummary chips
+                        } else {
+                            Swal.fire({ title: "Error", text: (res && res.message) || "Failed to add channel.", icon: "error" });
+                        }
+                    });
+                });
+
+                // Channel Item Actions (Copy, QR, Delete)
+                document.getElementById("channelsListContainer").addEventListener("click", function (e) {
+                    var btn = e.target.closest("[data-ch-action]");
+                    if (!btn) return;
+                    var action = btn.getAttribute("data-ch-action");
+
+                    if (action === "copy") {
+                        var num = btn.getAttribute("data-number");
+                        if (navigator.clipboard) navigator.clipboard.writeText(num);
+                        showToast("Copied: " + num);
+                    } else if (action === "qr") {
+                        openChannelQrModal(btn.getAttribute("data-channel-id"));
+                    } else if (action === "delete") {
+                        var chId = btn.getAttribute("data-channel-id");
+                        Swal.fire({
+                            title: "Remove Channel?",
+                            text: "This will also remove its QR image if one exists.",
+                            icon: "warning",
+                            showCancelButton: true,
+                            confirmButtonColor: "#d32f2f",
+                            confirmButtonText: "Yes, remove"
+                        }).then(function (r) {
+                            if (!r.isConfirmed) return;
+                            $.post("/NGSB/DeleteChannelFirebase", {
+                                uid: uid,
+                                contactId: state.activeContactId,
+                                channelId: chId
+                            }, function (res) {
+                                if (res && res.success) {
+                                    showToast("Channel removed.");
+                                    loadChannels(state.activeContactId);
+                                    loadContacts(); // Refresh banksSummary chips
+                                }
+                            });
+                        });
+                    }
+                });
+
+                // Channel QR Modal buttons (1:1 Cropper.js -> FormData -> UploadQrFirebase)
+                document.getElementById("qrReplaceBtn").addEventListener("click", function () {
+                    destroyQrCropper();
+                    document.getElementById("qrViewSection").style.display = "none";
+                    document.getElementById("qrUploadSection").style.display = "block";
+                    document.getElementById("qrCancelUploadBtn").style.display = state.activeChannelHasQr ? "inline-block" : "none";
+                });
+
+                document.getElementById("qrCancelUploadBtn").addEventListener("click", function () {
+                    destroyQrCropper();
+                    document.getElementById("qrUploadSection").style.display = "none";
+                    document.getElementById("qrViewSection").style.display = "block";
+                });
+
+                document.getElementById("channelQrFileInput").addEventListener("change", function () {
+                    if (!this.files || this.files.length === 0) return;
+                    var reader = new FileReader();
+                    reader.onload = function (ev) {
+                        var wrap = document.getElementById("qrUploadPreviewWrap");
+                        var img = document.getElementById("qrUploadPreviewImg");
+                        wrap.style.display = "block";
+                        if (qrCropper) qrCropper.destroy();
+                        img.src = ev.target.result;
+                        qrCropper = new Cropper(img, {
+                            aspectRatio: 1,
+                            viewMode: 1,
+                            autoCropArea: 0.9
+                        });
+                    };
+                    reader.readAsDataURL(this.files[0]);
+                });
+
+                document.getElementById("qrSaveUploadBtn").addEventListener("click", function () {
+                    if (!qrCropper) {
+                        Swal.fire({ title: "Notification!", text: "Please select an image first.", icon: "error" });
+                        return;
+                    }
+                    var canvas = qrCropper.getCroppedCanvas({ maxWidth: 500, maxHeight: 500, fillColor: "#ffffff" });
+                    canvas.toBlob(function (blob) {
+                        var formData = new FormData();
+                        formData.append("file", blob, "qr.jpg");
+                        formData.append("uid", uid);
+                        formData.append("qrId", state.activeChannelId);
+                        formData.append("ownerType", "contact_channel");
+                        formData.append("contactId", state.activeContactId);
+
+                        $.ajax({
+                            url: "/NGSB/UploadQrFirebase",
+                            type: "POST",
+                            data: formData,
+                            processData: false,
+                            contentType: false,
+                            success: function (res) {
+                                if (res && res.success) {
+                                    Swal.fire({ title: "Success!", text: res.message, icon: "success" });
+                                    loadChannels(state.activeContactId);
+                                    openChannelQrModal(state.activeChannelId);
+                                } else {
+                                    Swal.fire({ title: "Error", text: (res && res.message) || "Upload failed.", icon: "error" });
+                                }
+                            }
+                        });
+                    }, "image/jpeg", 0.75);
+                });
+
+                document.getElementById("qrRemoveBtn").addEventListener("click", function () {
+                    Swal.fire({
+                        title: "Delete QR Code?",
+                        text: "Remove the QR image for this payment channel?",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#d32f2f",
+                        confirmButtonText: "Yes, delete"
+                    }).then(function (r) {
+                        if (!r.isConfirmed) return;
+                        $.post("/NGSB/DeleteQrFirebase", {
+                            uid: uid,
+                            qrId: state.activeChannelId,
+                            ownerType: "contact_channel",
+                            contactId: state.activeContactId
+                        }, function (res) {
+                            if (res && res.success) {
+                                state.activeChannelHasQr = false;
+                                document.getElementById("qrPreviewImage").src = "";
+                                document.getElementById("qrViewSection").style.display = "none";
+                                document.getElementById("qrUploadSection").style.display = "block";
+                                document.getElementById("qrCancelUploadBtn").style.display = "none";
+                                loadChannels(state.activeContactId);
+                                showToast("QR removed.");
+                            }
+                        });
+                    });
+                });
+
+                loadContacts();
+            });
+        })();
 </script>

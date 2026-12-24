@@ -122,123 +122,67 @@ app.service("NGSBService", function ($http) {
         });
     };
 
+    // FIREBASE PASSWORD RESET EMAIL
+    this.SendPasswordResetFirebaseFunc = function (email) {
+        return $http({
+            method: "post",
+            url: "/NGSB/SendPasswordResetFirebase",
+            params: { email: email }
+        });
+    };
+
     // FIREBASE DASHBOARD STATS
     this.GetAdminDashboardFirebaseFunc = function () {
         return $http.get("/NGSB/GetAdminDashboardFirebase");
     };
 
-    //OLD CODE from MYSQL
-    /*
-    // 1. Fetch all users from MySQL
-    this.GetUserDataFunc = function () {
-        return $http.get("/NGSB/GetUserData");
-    };
-    // 2. Insert new user into MySQL
-    this.CreateUserFunc = function (fname, lname, email, contact, password, role) {
-        var response = $http({
-            method: "post",
-            url: "/NGSB/CreateUser",
-            params: {
-                fname: fname,
-                lname: lname,
-                email: email,
-                contact: contact,
-                password: password,
-                role: role
-            }
+    // FIREBASE USER BALANCE LOGS
+    this.GetBalanceLogsFirebaseFunc = function (uid) {
+        return $http.get("/NGSB/GetBalanceLogsFirebase", {
+            params: { uid: uid }
         });
-        return response;
     };
-    // 3. Update existing user in MySQL
-    this.UpdateUserFunc = function (id, fname, lname, email, contact, password, role) {
-        var response = $http({
+
+    // FIREBASE CMS SERVICES
+    this.GetAllCmsFirebaseFunc = function () {
+        return $http.get("/NGSB/GetAllCmsFirebase");
+    };
+
+    this.GetPublicCmsFirebaseFunc = function () {
+        return $http.get("/NGSB/GetPublicCmsFirebase");
+    };
+
+    // Sent in POST body (x-www-form-urlencoded) so long stories/FAQs never hit URL length limits
+    this.SaveCmsItemFirebaseFunc = function (sectionKey, docId, dataObj) {
+        return $http({
             method: "post",
-            url: "/NGSB/UpdateUser",
-            params: {
-                id: id,
-                fname: fname,
-                lname: lname,
-                email: email,
-                contact: contact,
-                password: password,
-                role: role
-            }
+            url: "/NGSB/SaveCmsItemFirebase",
+            data: $.param({
+                sectionKey: sectionKey,
+                docId: docId || "",
+                dataJson: JSON.stringify(dataObj)
+            }),
+            headers: { "Content-Type": "application/x-www-form-urlencoded" }
         });
-        return response;
     };
-    // 4. Delete user from MySQL
-    this.DeleteUserFunc = function (id) {
-        var response = $http({
+
+    this.ToggleCmsItemFirebaseFunc = function (sectionKey, docId, isActive) {
+        return $http({
             method: "post",
-            url: "/NGSB/DeleteUser",
-            params: {
-                id: id
-            }
+            url: "/NGSB/ToggleCmsItemFirebase",
+            params: { sectionKey: sectionKey, docId: docId, isActive: isActive }
         });
-        return response;
     };
 
-    // ACCOUNT CRUD SERVICES
-
-    // 1. Fetch accounts
-    this.GetAccountDataFunc = function () {
-        return $http.get("/NGSB/GetAccountData");
-    };
-
-    // Fetch banks / wallets list (tbl_banks) for the dropdown
-    this.GetBankDataFunc = function () {
-        return $http.get("/NGSB/GetBankData");
-    };
-
-    // 2. Add new account
-    this.CreateAccountFunc = function (userId, bankId, accNum, balance, note) {
-        var response = $http({
+    this.DeleteCmsItemFirebaseFunc = function (sectionKey, docId) {
+        return $http({
             method: "post",
-            url: "/NGSB/CreateAccount",
-            params: {
-                userId: userId,
-                bankId: bankId,
-                accNum: accNum,
-                balance: balance,
-                note: note
-            }
+            url: "/NGSB/DeleteCmsItemFirebase",
+            params: { sectionKey: sectionKey, docId: docId }
         });
-        return response;
     };
 
-    // 3. Update account
-    this.UpdateAccountFunc = function (id, bankId, accNum, balance, note) {
-        var response = $http({
-            method: "post",
-            url: "/NGSB/UpdateAccount",
-            params: {
-                id: id,
-                bankId: bankId,
-                accNum: accNum,
-                balance: balance,
-                note: note
-            }
-        });
-        return response;
-    };
-
-    // 4. Delete account
-    this.DeleteAccountFunc = function (id) {
-        var response = $http({
-            method: "post",
-            url: "/NGSB/DeleteAccount",
-            params: {
-                id: id
-            }
-        });
-        return response;
-    };
-
-
-    // Admin Dashboard
-    this.GetCardDataFunc = function () {
-        return $http.get("/NGSB/GetCardData");
-    };
-    */
+    //OLD CODE from MYSQL, Transfer to Firebase
+  
 
 });

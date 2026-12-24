@@ -74,13 +74,15 @@ namespace NGSB.Services
             await _http.PostAsync(updateUrl, updateContent);
 
             var db = GetDatabase();
+            var now = Timestamp.GetCurrentTimestamp();
             var userDoc = new Dictionary<string, object>
-            {
-                { "firstName", firstName },
-                { "lastName", lastName },
-                { "email", email },
-                { "createdAt", Timestamp.GetCurrentTimestamp() }
-            };
+                    {
+                        { "firstName", firstName },
+                        { "lastName", lastName },
+                        { "email", email },
+                        { "createdAt", now },
+                        { "updatedAt", now }
+                    };
             await db.Collection("users").Document(uid).SetAsync(userDoc);
 
             return new FirebaseAuthResult
@@ -168,6 +170,7 @@ namespace NGSB.Services
                 CardColor = cardColor, // "#RRGGBB"
                 HasQr = false,
                 IsPinned = isPinned,
+                CreatedAt = now,
                 UpdatedAt = now
             };
 
@@ -255,7 +258,7 @@ namespace NGSB.Services
 
         // FILE Upload Stuff and convert to Base64
         // Fetch QR Image
-        public async Task<FirestoreQrImageModel> GetQrImageAsync(string uid,string qrId)
+        public async Task<FirestoreQrImageModel> GetQrImageAsync(string uid, string qrId)
         {
             var db = GetDatabase();
             var snap = await db.Collection("users")
@@ -308,9 +311,11 @@ namespace NGSB.Services
                         .Collection("channels")
                         .Document(qrId)
                         .UpdateAsync(new Dictionary<string, object>
-                        {
-                            { "hasQr", true }
-                        });
+                            {
+                                { "hasQr", true }, 
+                                { "updatedAt", now }
+                            });
+
             }
 
         }
@@ -349,9 +354,10 @@ namespace NGSB.Services
                         .Collection("channels")
                         .Document(qrId)
                         .UpdateAsync(new Dictionary<string, object>
-                        {
-                            { "hasQr", false }
-                        });
+                            {
+                                { "hasQr", true }, // false in DeleteQrImageAsync
+                                { "updatedAt", now }
+                            });
             }
         }
 
@@ -491,17 +497,402 @@ namespace NGSB.Services
                 banksTable = banksTable
             };
         }
-    }
 
-
-
-        public class FirebaseAuthResult
+        // Helper: Recompute parent contact's banksSummary from its channels subcollection
+        private async Task RecomputeBanksSummaryAsync(string uid, string contactId)
         {
-            public bool Success { get; set; }
-            public string Uid { get; set; }
-            public string FirstName { get; set; }
-            public string LastName { get; set; }
-            public string Email { get; set; }
-            public string Message { get; set; }
+            var db = GetDatabase();
+            var contactRef = db.Collection("users").Document(uid).Collection("contacts").Document(contactId);
+            var channelsSnap = await contactRef.Collection("channels").GetSnapshotAsync();
+
+            var banks = channelsSnap.Documents
+                .Select(d => d.ContainsField("bankName") ? (d.GetValue<string>("bankName") ?? "").Trim() : "")
+                .Where(name => !string.IsNullOrEmpty(name))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            await contactRef.UpdateAsync(new Dictionary<string, object>
+                {
+                    { "banksSummary", banks },
+                    { "updatedAt", Timestamp.GetCurrentTimestamp() }
+                });
+        }
+
+        // 11. GET ALL CONTACTS (favorites sort first, then name A-Z)
+        public async Task<List<FirestoreContactModel>> GetContactsAsync(string uid)
+        {
+            var db = GetDatabase();
+            var snap = await db.Collection("users")
+                               .Document(uid)
+                               .Collection("contacts")
+                               .GetSnapshotAsync();
+
+            return snap.Documents
+                .Select(d => d.ConvertTo<FirestoreContactModel>())
+                .OrderByDescending(c => c.IsFavorite)
+                .ThenBy(c => c.Name)
+                .ToList();
+        }
+
+        // 12. CREATE CONTACT
+        public async Task<string> CreateContactAsync(string uid, string name, string phoneNumber, bool isFavorite)
+        {
+            var db = GetDatabase();
+            var now = Timestamp.GetCurrentTimestamp();
+            var newContact = new FirestoreContactModel
+            {
+                Name = (name ?? "").Trim(),
+                PhoneNumber = (phoneNumber ?? "").Trim(),
+                IsFavorite = isFavorite,
+                BanksSummary = new List<string>(),
+                CreatedAt = now,
+                UpdatedAt = now
+            };
+
+            var added = await db.Collection("users")
+                                .Document(uid)
+                                .Collection("contacts")
+                                .AddAsync(newContact);
+            return added.Id;
+        }
+
+        // 13. UPDATE CONTACT (preserves banksSummary and createdAt)
+        public async Task<bool> UpdateContactAsync(string uid, string contactId, string name, string phoneNumber, bool isFavorite)
+        {
+            var db = GetDatabase();
+            var docRef = db.Collection("users").Document(uid).Collection("contacts").Document(contactId);
+            var snap = await docRef.GetSnapshotAsync();
+            if (!snap.Exists) return false;
+
+            await docRef.UpdateAsync(new Dictionary<string, object>
+                {
+                    { "name", (name ?? "").Trim() },
+                    { "phoneNumber", (phoneNumber ?? "").Trim() },
+                    { "isFavorite", isFavorite },
+                    { "updatedAt", Timestamp.GetCurrentTimestamp() }
+                });
+            return true;
+        }
+
+        // 14. DELETE CONTACT (+ cascade delete all channels & their qrImages)
+        public async Task DeleteContactAsync(string uid, string contactId)
+        {
+            var db = GetDatabase();
+            var userRef = db.Collection("users").Document(uid);
+            var contactRef = userRef.Collection("contacts").Document(contactId);
+
+            var channelsSnap = await contactRef.Collection("channels").GetSnapshotAsync();
+            foreach (var ch in channelsSnap.Documents)
+            {
+                await userRef.Collection("qrImages").Document(ch.Id).DeleteAsync();
+                await ch.Reference.DeleteAsync();
+            }
+
+            await contactRef.DeleteAsync();
+        }
+
+        // 15. GET CONTACT'S CHANNELS
+        public async Task<List<FirestoreContactChannelModel>> GetChannelsAsync(string uid, string contactId)
+        {
+            var db = GetDatabase();
+            var snap = await db.Collection("users")
+                               .Document(uid)
+                               .Collection("contacts")
+                               .Document(contactId)
+                               .Collection("channels")
+                               .GetSnapshotAsync();
+
+            return snap.Documents
+                .Select(d => d.ConvertTo<FirestoreContactChannelModel>())
+                .OrderBy(c => c.BankName)
+                .ToList();
+        }
+
+        // 16. CREATE CHANNEL + RECOMPUTE banksSummary
+        public async Task<string> CreateChannelAsync(
+            string uid, string contactId, string bankName, string type, string accountNumber, string accountName)
+        {
+            var db = GetDatabase();
+            var contactRef = db.Collection("users").Document(uid).Collection("contacts").Document(contactId);
+
+            // Default accountName to parent contact's name if left blank
+            string finalAccountName = (accountName ?? "").Trim();
+            if (string.IsNullOrEmpty(finalAccountName))
+            {
+                var contactSnap = await contactRef.GetSnapshotAsync();
+                if (contactSnap.Exists && contactSnap.ContainsField("name"))
+                {
+                    finalAccountName = contactSnap.GetValue<string>("name");
+                }
+            }
+
+            var now = Timestamp.GetCurrentTimestamp();
+            var newChannel = new FirestoreContactChannelModel
+            {
+                BankName = (bankName ?? "").Trim(),
+                Type = type, // "Bank", "E-Bank", or "E-Wallet"
+                AccountNumber = (accountNumber ?? "").Trim(),
+                AccountName = finalAccountName,
+                HasQr = false,
+                CreatedAt = now,
+                UpdatedAt = now
+            };
+
+            var added = await contactRef.Collection("channels").AddAsync(newChannel);
+            await RecomputeBanksSummaryAsync(uid, contactId);
+            return added.Id;
+        }
+
+        // 17. UPDATE CHANNEL (preserves hasQr) + RECOMPUTE banksSummary
+        public async Task<bool> UpdateChannelAsync(
+            string uid, string contactId, string channelId, string bankName, string type, string accountNumber, string accountName)
+        {
+            var db = GetDatabase();
+            var contactRef = db.Collection("users").Document(uid).Collection("contacts").Document(contactId);
+            var chRef = contactRef.Collection("channels").Document(channelId);
+            var snap = await chRef.GetSnapshotAsync();
+            if (!snap.Exists) return false;
+
+            string finalAccountName = (accountName ?? "").Trim();
+            if (string.IsNullOrEmpty(finalAccountName))
+            {
+                var contactSnap = await contactRef.GetSnapshotAsync();
+                if (contactSnap.Exists && contactSnap.ContainsField("name"))
+                {
+                    finalAccountName = contactSnap.GetValue<string>("name");
+                }
+            }
+
+            await chRef.UpdateAsync(new Dictionary<string, object>
+                {
+                    { "bankName", (bankName ?? "").Trim() },
+                    { "type", type },
+                    { "accountNumber", (accountNumber ?? "").Trim() },
+                    { "accountName", finalAccountName },
+                    { "updatedAt", Timestamp.GetCurrentTimestamp() }
+                });
+
+            await RecomputeBanksSummaryAsync(uid, contactId);
+            return true;
+        }
+
+        // 18. DELETE CHANNEL (+ delete qrImages/{channelId} + recompute banksSummary)
+        public async Task DeleteChannelAsync(string uid, string contactId, string channelId)
+        {
+            var db = GetDatabase();
+            var userRef = db.Collection("users").Document(uid);
+
+            await userRef.Collection("contacts").Document(contactId).Collection("channels").Document(channelId).DeleteAsync();
+            await userRef.Collection("qrImages").Document(channelId).DeleteAsync();
+            await RecomputeBanksSummaryAsync(uid, contactId);
+        }
+
+        // 19. GET LATEST 20 BALANCE LOGS 
+        public async Task<List<FirestoreBalanceLogModel>> GetBalanceLogsAsync(string uid)
+        {
+            var db = GetDatabase();
+            var snap = await db.Collection("users")
+                               .Document(uid)
+                               .Collection("balanceLogs")
+                               .OrderByDescending("timestamp")
+                               .Limit(20)
+                               .GetSnapshotAsync();
+
+            return snap.Documents
+                .Select(d => d.ConvertTo<FirestoreBalanceLogModel>())
+                .ToList();
+        }
+        // 20. GET USER PROFILE (users/{uid})
+        public async Task<object> GetUserProfileAsync(string uid)
+        {
+            var db = GetDatabase();
+            var snap = await db.Collection("users").Document(uid).GetSnapshotAsync();
+            if (!snap.Exists) return null;
+
+            return new
+            {
+                uid = uid,
+                firstName = snap.ContainsField("firstName") ? snap.GetValue<string>("firstName") : "",
+                lastName = snap.ContainsField("lastName") ? snap.GetValue<string>("lastName") : "",
+                email = snap.ContainsField("email") ? snap.GetValue<string>("email") : ""
+            };
+        }
+
+        // 21. UPDATE USER PROFILE (users/{uid} — keeps email & createdAt intact)
+        public async Task<bool> UpdateUserProfileAsync(string uid, string firstName, string lastName)
+        {
+            var db = GetDatabase();
+            var docRef = db.Collection("users").Document(uid);
+            var snap = await docRef.GetSnapshotAsync();
+            if (!snap.Exists) return false;
+
+            await docRef.UpdateAsync(new Dictionary<string, object>
+                {
+                    { "firstName", (firstName ?? "").Trim() },
+                    { "lastName", (lastName ?? "").Trim() },
+                    { "updatedAt", Timestamp.GetCurrentTimestamp() }
+                });
+            return true;
+        }
+
+        // 22. CHANGE PASSWORD DIRECTLY ON WEBSITE (Re-verify -> Update via fresh idToken)
+        public async Task<FirebaseAuthResult> ChangePasswordAsync(string email, string currentPassword, string newPassword)
+        {
+            string apiKey = ConfigurationManager.AppSettings["FirebaseWebApiKey"];
+
+            // Step 1: Verify current password & grab a fresh idToken
+            string signInUrl = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + apiKey;
+            var signInPayload = new { email = email, password = currentPassword, returnSecureToken = true };
+            var signInRes = await _http.PostAsync(
+                signInUrl,
+                new StringContent(JsonConvert.SerializeObject(signInPayload), Encoding.UTF8, "application/json")
+            );
+            var signInJson = JObject.Parse(await signInRes.Content.ReadAsStringAsync());
+
+            if (!signInRes.IsSuccessStatusCode)
+            {
+                return new FirebaseAuthResult { Success = false, Message = "Current password is incorrect." };
+            }
+
+            string idToken = signInJson["idToken"].ToString();
+
+            // Step 2: Update password on Firebase Auth (syncs immediately with Android!)
+            string updateUrl = "https://identitytoolkit.googleapis.com/v1/accounts:update?key=" + apiKey;
+            var updatePayload = new { idToken = idToken, password = newPassword, returnSecureToken = true };
+            var updateRes = await _http.PostAsync(
+                updateUrl,
+                new StringContent(JsonConvert.SerializeObject(updatePayload), Encoding.UTF8, "application/json")
+            );
+            var updateJson = JObject.Parse(await updateRes.Content.ReadAsStringAsync());
+
+            if (!updateRes.IsSuccessStatusCode)
+            {
+                string err = updateJson["error"]?["message"]?.ToString() ?? "Failed to update password.";
+                return new FirebaseAuthResult { Success = false, Message = err };
+            }
+
+            return new FirebaseAuthResult { Success = true, Message = "Password changed successfully!" };
+        }
+
+        // 23. SEND PASSWORD RESET EMAIL (Backup for Settings + Forgot Password on Login)
+        public async Task<FirebaseAuthResult> SendPasswordResetEmailAsync(string email)
+        {
+            string apiKey = ConfigurationManager.AppSettings["FirebaseWebApiKey"];
+            string url = "https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=" + apiKey;
+
+            var payload = new { requestType = "PASSWORD_RESET", email = email };
+            var res = await _http.PostAsync(
+                url,
+                new StringContent(JsonConvert.SerializeObject(payload), Encoding.UTF8, "application/json")
+            );
+            var json = JObject.Parse(await res.Content.ReadAsStringAsync());
+
+            if (!res.IsSuccessStatusCode)
+            {
+                string err = json["error"]?["message"]?.ToString() ?? "Failed to send reset email.";
+                return new FirebaseAuthResult { Success = false, Message = err };
+            }
+
+            return new FirebaseAuthResult { Success = true, Message = "Password reset link sent to " + email };
+        }
+        // 24. CMS CONTENT MANAGEMENT (cms/{sectionKey}/items/{docId})
+        private static readonly HashSet<string> AllowedCmsSections = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "announcements", "hero", "shortcuts",
+            "contactInfo", "socials",
+            "quotes",
+            "story", "faqs"
+        };
+
+        private void ValidateCmsSection(string sectionKey)
+        {
+            if (string.IsNullOrWhiteSpace(sectionKey) || !AllowedCmsSections.Contains(sectionKey))
+                throw new ArgumentException("Invalid CMS section: " + sectionKey);
+        }
+
+        // Get items for one CMS section (activeOnly = true for public pages)
+        public async Task<List<Dictionary<string, object>>> GetCmsItemsAsync(string sectionKey, bool activeOnly = false)
+        {
+            ValidateCmsSection(sectionKey);
+            var db = GetDatabase();
+            Query query = db.Collection("cms").Document(sectionKey).Collection("items");
+
+            if (activeOnly)
+            {
+                query = query.WhereEqualTo("is_active", true);
+            }
+
+            var snap = await query.GetSnapshotAsync();
+            var list = new List<Dictionary<string, object>>();
+
+            foreach (var doc in snap.Documents)
+            {
+                var dict = doc.ToDictionary();
+                dict["id"] = doc.Id;
+
+                // Convert Firestore Timestamp to ISO-8601 string for AngularJS
+                if (dict.ContainsKey("updated_at") && dict["updated_at"] is Timestamp ts)
+                {
+                    dict["updated_at"] = ts.ToDateTime().ToLocalTime().ToString("o");
+                }
+
+                list.Add(dict);
+            }
+
+            return list;
+        }
+
+        // Create (docId empty) or Update (docId provided) a CMS item
+        public async Task<string> SaveCmsItemAsync(string sectionKey, string docId, Dictionary<string, object> fields)
+        {
+            ValidateCmsSection(sectionKey);
+            var db = GetDatabase();
+            var itemsRef = db.Collection("cms").Document(sectionKey).Collection("items");
+
+            fields["updated_at"] = Timestamp.GetCurrentTimestamp();
+            fields.Remove("id");
+
+            if (string.IsNullOrWhiteSpace(docId))
+            {
+                var added = await itemsRef.AddAsync(fields);
+                return added.Id;
+            }
+            else
+            {
+                await itemsRef.Document(docId).SetAsync(fields, SetOptions.Overwrite);
+                return docId;
+            }
+        }
+
+        // Quick Active / Inactive toggle
+        public async Task ToggleCmsItemAsync(string sectionKey, string docId, bool isActive)
+        {
+            ValidateCmsSection(sectionKey);
+            var db = GetDatabase();
+            await db.Collection("cms").Document(sectionKey).Collection("items").Document(docId)
+                .UpdateAsync(new Dictionary<string, object>
+                {
+                    { "is_active", isActive },
+                    { "updated_at", Timestamp.GetCurrentTimestamp() }
+                });
+        }
+
+        // Delete a CMS item
+        public async Task DeleteCmsItemAsync(string sectionKey, string docId)
+        {
+            ValidateCmsSection(sectionKey);
+            var db = GetDatabase();
+            await db.Collection("cms").Document(sectionKey).Collection("items").Document(docId).DeleteAsync();
         }
     }
+
+    public class FirebaseAuthResult
+    {
+        public bool Success { get; set; }
+        public string Uid { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string Email { get; set; }
+        public string Message { get; set; }
+    }
+}

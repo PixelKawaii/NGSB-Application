@@ -236,24 +236,11 @@
     </Compile>
     <Compile Include="Models\CardViewModel.cs" />
     <Compile Include="Models\ChartViewModel.cs" />
-    <Compile Include="Models\Context\NGSB_Context.cs" />
     <Compile Include="Models\Firestore\FirestoreAccountModel.cs" />
     <Compile Include="Models\Firestore\FirestoreBalanceLogModel.cs" />
+    <Compile Include="Models\Firestore\FirestoreContactChannelModel.cs" />
+    <Compile Include="Models\Firestore\FirestoreContactModel.cs" />
     <Compile Include="Models\Firestore\FirestoreQrImageModel.cs" />
-    <Compile Include="Models\Maps\Tbl_account_category_Maps.cs" />
-    <Compile Include="Models\Maps\Tbl_transaction_Maps.cs" />
-    <Compile Include="Models\Maps\Tbl_users_Map.cs" />
-    <Compile Include="Models\Maps\Tbl_user_account_Maps.cs" />
-    <Compile Include="Models\Tables\Tbl_account_category_Model.cs" />
-    <Compile Include="Models\Tables\Tbl_transaction_Model.cs" />
-    <Compile Include="Models\Tables\Tbl_users_Model.cs" />
-    <Compile Include="Models\Tables\Tbl_user_accounts_Model.cs" />
-    <Compile Include="Models\Maps\Tbl_roles_Map.cs" />
-    <Compile Include="Models\Maps\Tbl_banks_Maps.cs" />
-    <Compile Include="Models\Maps\Tbl_transaction_types_Maps.cs" />
-    <Compile Include="Models\Tables\Tbl_roles_Model.cs" />
-    <Compile Include="Models\Tables\Tbl_banks_Model.cs" />
-    <Compile Include="Models\Tables\Tbl_transaction_types_Model.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\FirebaseService.cs" />
   </ItemGroup>
@@ -379,6 +366,20 @@
     <Content Include="protos\google\api\auth.proto" />
     <Content Include="protos\google\api\annotations.proto" />
     <Content Include="App_Data\firebase-key.json" />
+    <Content Include="Views\NGSB\About.cshtml" />
+    <Content Include="Views\NGSB\Accounts.cshtml" />
+    <Content Include="Views\NGSB\Admin.cshtml" />
+    <Content Include="Views\NGSB\Admin_cms.cshtml" />
+    <Content Include="Views\NGSB\Admin_user.cshtml" />
+    <Content Include="Views\NGSB\Contact.cshtml" />
+    <Content Include="Views\NGSB\Contacts.cshtml" />
+    <Content Include="Views\NGSB\Dashboard.cshtml" />
+    <Content Include="Views\NGSB\Home.cshtml" />
+    <Content Include="Views\NGSB\Login.cshtml" />
+    <Content Include="Views\NGSB\MainPage.cshtml" />
+    <Content Include="Views\NGSB\Register.cshtml" />
+    <Content Include="Views\NGSB\Settings.cshtml" />
+    <Content Include="Views\Shared\_MainLayout.cshtml" />
     <None Include="Website_Plan.md" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\HolyScripts\controller.js" />
@@ -1141,6 +1142,11 @@
     <Content Include="Scripts\test-bundles\angular-route.js" />
     <Content Include="Scripts\test-bundles\angular-sanitize.js" />
     <Content Include="Scripts\test-bundles\angular-touch.js" />
+    <Content Include="Views\Shared\Error.cshtml" />
+    <Content Include="Views\Shared\_NGSBLayout.cshtml" />
+    <Content Include="Views\Shared\_NGSBMainLayout.cshtml" />
+    <Content Include="Views\Web.config" />
+    <Content Include="Views\_ViewStart.cshtml" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
@@ -1148,29 +1154,18 @@
     <Content Include="Web.Release.config">
       <DependentUpon>Web.config</DependentUpon>
     </Content>
-    <Content Include="Views\Web.config" />
-    <Content Include="Views\_ViewStart.cshtml" />
-    <Content Include="Views\Shared\Error.cshtml" />
     <Content Include="Scripts\version.json" />
-    <Content Include="Views\Shared\_NGSBLayout.cshtml" />
-    <Content Include="Views\NGSB\MainPage.cshtml" />
-    <Content Include="Views\NGSB\Register.cshtml" />
-    <Content Include="Views\NGSB\Login.cshtml" />
-    <Content Include="Views\NGSB\Home.cshtml" />
-    <Content Include="Views\NGSB\Contact.cshtml" />
-    <Content Include="Views\NGSB\About.cshtml" />
-    <Content Include="Views\Shared\_NGSBMainLayout.cshtml" />
-    <Content Include="Views\NGSB\Accounts.cshtml" />
-    <Content Include="Views\NGSB\Dashboard.cshtml" />
-    <Content Include="Views\NGSB\Contacts.cshtml" />
-    <Content Include="Views\NGSB\Settings.cshtml" />
-    <Content Include="Views\NGSB\Admin.cshtml" />
-    <Content Include="Views\NGSB\Admin_cms.cshtml" />
     <Content Include="Content\Business-Design\ngsb-theme.css" />
     <Content Include="Content\Business-Design\ngsb-pages.css" />
+    <Content Include="Content\Business-Design\ngsb-contacts.css" />
+    <Content Include="Content\Business-Design\ngsb-dashboard.css" />
+    <Content Include="Content\Business-Design\ngsb-settings.css" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Content\Image\" />
+    <Folder Include="Models\Context\" />
+    <Folder Include="Models\Maps\" />
+    <Folder Include="Models\Tables\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap.rtl.min.css.map" />
