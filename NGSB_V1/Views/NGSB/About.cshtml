@@ -2,109 +2,125 @@
     Layout = "~/Views/Shared/_NGSBMainLayout.cshtml";
 }
 
-<main class="section">
+<main>
+    <!-- Hero Header -->
+    <section class="ngsb-hero">
+        <div class="container">
+            <div class="hero-sub" style="margin-top:10px;">About the Project</div>
+            <h3 class="hero-title">New Gold Standard Bank</h3>
+            <p class="hero-desc">
+                A unified web companion for the NGSB Android app &mdash; powered by Firebase Authentication and Cloud Firestore so your banks, e-wallets, QR codes, and saved contacts stay synced in real time.
+            </p>
+        </div>
+    </section>
+
     <div class="container">
 
-        <!-- Hero Header -->
-        <div class="section center-align">
-            <h3 class="light grey-text text-darken-4">New Gold Standard Bank</h3>
-            <p class="flow-text grey-text text-darken-1">
-                A website view of the existing app available on Android. It allows for easy viewing of bank and e-wallet information, past transactions, balance, and more.
-            </p>
-            <div class="divider"></div>
-        </div>
-
         <!-- Purpose n Features -->
-        <div class="row">
+        <div class="row" style="margin-bottom:0;">
             <div class="col s12 m6">
-                <div class="card-panel z-depth-1 hoverable">
-                    <div class="valign-wrapper">
-                        <i class="material-icons medium grey-text text-darken-3">track_changes</i>
-                        <h5 class="grey-text text-darken-4" style="margin-left: 10px;">Purpose & Objective</h5>
+                <div class="card-panel ngsb-card lift-card hover-lift z-depth-3" style="animation-delay:.05s; height:100%;">
+                    <div class="card-head">
+                        <div class="icon-badge"><i class="material-icons">track_changes</i></div>
+                        <h5>Purpose &amp; Objective</h5>
                     </div>
                     <p class="grey-text text-darken-2">
-                        To create a system where you can easily track your E-Wallet and Bank App information in one unified dashboard, along with organized QR Codes for quick transactions.
+                        To give users one clean, secure dashboard to organize their Philippine banks, e-banks, and e-wallets&mdash;complete with balance history, trusted payment contacts, and 1:1 cropped QR codes synced across Android and Web.
                     </p>
                 </div>
             </div>
 
             <!-- Features -->
             <div class="col s12 m6">
-                <div class="card-panel z-depth-1 hoverable">
-                    <div class="valign-wrapper">
-                        <i class="material-icons medium grey-text text-darken-3">star_border</i>
-                        <h5 class="grey-text text-darken-4" style="margin-left: 10px;">Key Features</h5>
+                <div class="card-panel ngsb-card lift-card hover-lift z-depth-3" style="animation-delay:.15s; height:100%;">
+                    <div class="card-head">
+                        <div class="icon-badge"><i class="material-icons">star_border</i></div>
+                        <h5>Key Features</h5>
                     </div>
-                    <p class="grey-text text-darken-2">
-                        <i class="material-icons tiny green-text">check_circle</i> <strong>Google Sheets Integration:</strong> Allow import of transactions to Google Sheets for easier tracking.
+                    <p class="grey-text text-darken-2" style="margin:6px 0;">
+                        <i class="material-icons tiny amber-text text-darken-2">check_circle</i> <strong>Unified Cloud Sync:</strong> One Firebase Auth account and Cloud Firestore database shared between Android and Web.
                     </p>
-                    <p class="grey-text text-darken-2">
-                        <i class="material-icons tiny green-text">check_circle</i> <strong>Account Overview:</strong> Centralized balance and past transaction monitoring across banks and e-wallets.
+                    <p class="grey-text text-darken-2" style="margin:6px 0;">
+                        <i class="material-icons tiny amber-text text-darken-2">check_circle</i> <strong>Accounts &amp; Balance History:</strong> Track pinned banks, e-banks, and e-wallets with automatic balance change logs.
                     </p>
-                    <p class="grey-text text-darken-2">
-                        <i class="material-icons tiny green-text">check_circle</i> <strong>QR Code Organization:</strong> Easily manage and access payment QR codes.
+                    <p class="grey-text text-darken-2" style="margin:6px 0;">
+                        <i class="material-icons tiny amber-text text-darken-2">check_circle</i> <strong>Saved Contacts &amp; Channels:</strong> Store recipients, bank channels, favorites, and copy account numbers in one click.
+                    </p>
+                    <p class="grey-text text-darken-2" style="margin:6px 0;">
+                        <i class="material-icons tiny amber-text text-darken-2">check_circle</i> <strong>1:1 QR Code Manager:</strong> Crop, upload, view, and remove compressed payment QR codes synced with mobile.
+                    </p>
+                    <p class="grey-text text-darken-2" style="margin:6px 0 0;">
+                        <i class="material-icons tiny amber-text text-darken-2">check_circle</i> <strong>Privacy-Safe Admin Analytics:</strong> Chart.js visuals and DataTables monitoring storage health and institution adoption without exposing user balances.
                     </p>
                 </div>
             </div>
         </div>
 
         <!-- Technologies Used -->
+        <div class="section-title">
+            <i class="material-icons amber-text text-darken-2">devices</i>
+            <h4>Technologies Used</h4>
+            <div class="line"></div>
+        </div>
         <div class="row">
-            <div class="col s12">
-                <div class="card-panel z-depth-1">
-                    <div class="valign-wrapper">
-                        <i class="material-icons medium grey-text text-darken-3">devices</i>
-                        <h5 class="grey-text text-darken-4" style="margin-left: 10px;">Technologies Used</h5>
+            <!-- Web Tech -->
+            <div class="col s12 m6">
+                <div class="card-panel ngsb-card hover-lift z-depth-1" style="animation-delay:.1s">
+                    <div class="card-head">
+                        <div class="icon-badge"><i class="material-icons">language</i></div>
+                        <h5>Web Application</h5>
                     </div>
-                    <div class="row">
-                        <!-- Web Tech -->
-                        <div class="col s12 m6">
-                            <h6 class="grey-text text-darken-3">
-                                <i class="material-icons tiny">language</i> Web Application
-                            </h6>
-                            <div class="chip">ASP.NET (C#)</div>
-                            <div class="chip">AngularJS</div>
-                            <div class="chip">Materialize CSS</div>
-                            <div class="chip">SweetAlert2</div>
-                        </div>
+                    <span class="gold-chip">ASP.NET MVC (C#)</span>
+                    <span class="gold-chip">AngularJS</span>
+                    <span class="gold-chip">Firebase Auth</span>
+                    <span class="gold-chip">Cloud Firestore</span>
+                    <span class="gold-chip">Chart.js</span>
+                    <span class="gold-chip">DataTables</span>
+                    <span class="gold-chip">Cropper.js</span>
+                    <span class="gold-chip">Materialize CSS</span>
+                    <span class="gold-chip">SweetAlert2</span>
+                </div>
+            </div>
 
-                        <!-- Android Tech -->
-                        <div class="col s12 m6">
-                            <h6 class="grey-text text-darken-3">
-                                <i class="material-icons tiny">phone_android</i> Android Application
-                            </h6>
-                            <div class="chip">Kotlin</div>
-                            <div class="chip">Java</div>
-                            <div class="chip">XML</div>
-                        </div>
+            <!-- Android Tech -->
+            <div class="col s12 m6">
+                <div class="card-panel ngsb-card hover-lift z-depth-1" style="animation-delay:.2s">
+                    <div class="card-head">
+                        <div class="icon-badge"><i class="material-icons">phone_android</i></div>
+                        <h5>Android Application</h5>
                     </div>
+                    <span class="gold-chip">Kotlin</span>
+                    <span class="gold-chip">Java</span>
+                    <span class="gold-chip">XML</span>
+                    <span class="gold-chip">Firebase Auth</span>
+                    <span class="gold-chip">Cloud Firestore</span>
                 </div>
             </div>
         </div>
 
         <!-- Developer n Creator Section -->
+        <div class="section-title">
+            <i class="material-icons amber-text text-darken-2">person</i>
+            <h4>How did we get started</h4>
+            <div class="line"></div>
+        </div>
         <div class="row">
             <div class="col s12">
-                <div class="card-panel z-depth-1 center-align">
-                    <div class="chip grey darken-4 white-text">
-                        Developer and Creator
-                    </div>
-    
-                    <div class="section">
-                        <img src="~/Content/Image/DevPic.jpg" alt="Developer and Creator" class="circle responsive-img" style="height: 120px;">
-                    </div>
-
-                    <h4 class="light grey-text text-darken-4">
-                        How did we get started
-                    </h4>
-
-                    <div class="left-align container">
-                        <p class="grey-text text-darken-2 flow-text" style="font-size: 1.1rem;">
-                            <strong>Leonard Reforma</strong> is a 3rd Information Technology Student in University of Santo Tomas in the College of Information and Computing Sciences. This started as a project for Mobile development, but also expanded to Website Development.
-                        </p>
-                        <p class="grey-text text-darken-2 flow-text" style="font-size: 1.1rem;">
-                            Why did <strong>Leonard</strong> think of this Application? It because in the Philippines filtech market, there too much to pick and too hard to keep tracking, there Maya, Gcash which are the eWallet, but there bank such as MariBank, BDO, BPI, and etc. Also due to the fact that it hard to remember which account to use or which account have money, which is a very serious problem <strong>Leonard</strong> also experiences, which is why this project is being develop.
-                        </p>
+                <div class="card-panel ngsb-card z-depth-1" style="animation-delay:.1s">
+                    <div class="row valign-wrapper" style="margin:0; flex-wrap:wrap;">
+                        <div class="col s12 m3 center-align">
+                            <img src="~/Content/Image/DevPic.jpg" alt="Developer and Creator" class="circle responsive-img"
+                                 style="height:130px; width:130px; object-fit:cover; border:4px solid #ffc107; box-shadow:0 6px 20px rgba(0,0,0,.25);">
+                            <div style="margin-top:12px;"><span class="dark-chip">Developer and Creator</span></div>
+                        </div>
+                        <div class="col s12 m9">
+                            <p class="grey-text text-darken-2" style="font-size: 1.05rem;">
+                                <strong>Leonard Reforma</strong> is a 3rd-year Information Technology student at the University of Santo Tomas, College of Information and Computing Sciences. NGSB started as a mobile development project and expanded into a full-stack web companion sharing one live cloud database.
+                            </p>
+                            <p class="grey-text text-darken-2" style="font-size: 1.05rem; margin-bottom:0;">
+                                Why did <strong>Leonard</strong> build this application? In the Philippine fintech space, it is easy to lose track of multiple apps&mdash;e-wallets like Maya and GCash alongside banks such as MariBank, BDO, and BPI. Remembering which account holds funds or finding the right QR code quickly is a real everyday problem Leonard experienced himself, which inspired the New Gold Standard Bank project.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -2,103 +2,263 @@
     Layout = "~/Views/Shared/_NGSBMainLayout.cshtml";
 }
 
-<main class="section">
+<main>
+    <!-- ===== Hero ===== -->
+    <section class="acc-hero">
+        <div class="container" style="position:relative; z-index:1;">
+            <div class="row valign-wrapper" style="margin-bottom:0; flex-wrap:wrap;">
+                <div class="col s12 m7">
+                    <img src="~/Content/Image/WebLogo.png" alt="NGSB Logo" class="hero-logo">
+
+                    <h3 class="hero-title">My Accounts</h3>
+                    <p class="grey-text text-lighten-1">All your wallets & banks, in one golden place. <i class="material-icons tiny amber-text">auto_awesome</i></p>
+                </div>
+                <div class="col s12 m5">
+                    <div class="total-box">
+                        <div class="label"><i class="material-icons tiny">account_balance_wallet</i> Total Balance</div>
+                        <div class="amount">&#8369; {{getTotalBalance() | number:2}}</div>
+                        <div class="grey-text text-lighten-1" style="font-size:.85rem;">across {{UserAccounts.length}} linked accounts</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <div class="container">
-
-        <div class="section center-align">
-            <h3 class="light grey-text text-darken-4">Accounts</h3>
-            <div class="divider"></div>
+        <!-- ===== Quote ===== -->
+        <div class="card-panel quote-card z-depth-3">
+            <div class="row valign-wrapper" style="margin:0;">
+                <div class="col s2 m1 center-align"><i class="material-icons big-quote">format_quote</i></div>
+                <div class="col s10 m11">
+                    <p class="quote-text" id="quoteText">"{{PublicCms.quotes.length ? PublicCms.quotes[0].quote : 'Do not save what is left after spending, but spend what is left after saving.'}}"</p>
+                    <div class="quote-author" id="quoteAuthor">&mdash; {{PublicCms.quotes.length ? PublicCms.quotes[0].author : 'Warren Buffett'}}</div>
+                </div>
+            </div>
         </div>
 
-        <!-- First Row -->
+        <!-- ===== Accounts ===== -->
+        <div class="section-title valign-wrapper" style="justify-content:space-between; flex-wrap:wrap;">
+            <div class="valign-wrapper">
+                <i class="material-icons amber-text text-darken-2">account_balance</i>
+                <h4 style="margin:0 12px 0 0;">Linked Accounts</h4>
+            </div>
+            <div>
+                <button type="button" class="waves-effect waves-light btn btn-gold" style="border-radius:30px;" ng-click="openAddAccountModal()">
+                    <i class="material-icons left">add</i>Link New Account
+                </button>
+            </div>
+        </div>
+        <div class="line" style="margin-bottom:24px;"></div>
+
+        <!-- Dynamic Cards Grid -->
         <div class="row">
-
-            <!-- Maya -->
-            <div class="col s12 m4">
-                <div class="card-panel z-depth-1">
-                    <h5>Maya</h5>
-                    <p><strong>Account Number:</strong> 09983911866</p>
-                    <p><strong>Balance:</strong> &#8369; 1.23</p>
-                    <p><strong>Note:</strong> This is my real number, please send money, I broke</p>
-                    <a href="#!" class="btn grey darken-4 waves-effect waves-light" style="width: 100%;">
-                        View Transactions
-                    </a>
+            <div class="col s12 m6 l4" ng-repeat="acc in UserAccounts">
+                <div class="card bank-card z-depth-2">
+                    <div class="bank-top acc-card-top"
+                         ng-style="acc.cardColor ? {'background': acc.cardColor} : {}"
+                         ng-class="!acc.cardColor ? getGradientClass(acc.bankName) : ''">
+                        <div class="acc-card-head">
+                            <div class="bank-logo" title="{{acc.type}}">
+                                <i class="material-icons">{{getTypeIcon(acc.type)}}</i>
+                            </div>
+                            <span class="acc-status">
+                                <span class="dot"></span>{{acc.isPinned ? 'Pinned' : acc.type}}
+                            </span>
+                        </div>
+                        <div class="bank-name truncate" title="{{acc.bankName}}">{{acc.bankName}}</div>
+                        <div class="acc-number truncate">{{formatAccNumber(acc.accountNumber)}}</div>
+                    </div>
+                    <div class="bank-body acc-card-body">
+                        <div class="bal-label">Balance</div>
+                        <div class="bal">&#8369; {{acc.balance | number:2}}</div>
+                        <div class="note">
+                            <i class="material-icons">sticky_note_2</i>
+                            <span ng-class="{'grey-text text-lighten-1': !acc.label}">{{acc.label || 'No label added'}}</span>
+                        </div>
+                    </div>
+                    <div class="acc-card-actions">
+                        <button type="button" class="btn-flat waves-effect amber-text text-darken-3" ng-click="openEditAccountModal(acc)">
+                            <i class="material-icons">edit</i><span>Edit</span>
+                        </button>
+                        <button type="button" class="btn-flat waves-effect red-text text-darken-2" ng-click="deleteAccount(acc)">
+                            <i class="material-icons">delete</i><span>Delete</span>
+                        </button>
+                        <button type="button" class="btn-flat waves-effect blue-text text-darken-2"
+                                ng-click="openQrModal(acc.id, acc.bankName, acc.accountNumber, acc.hasQr, 'account', null)">
+                            <i class="material-icons">qr_code_2</i><span>{{acc.hasQr ? 'QR' : 'Add QR'}}</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <!-- GCash -->
-            <div class="col s12 m4">
-                <div class="card-panel z-depth-1">
-                    <h5>GCash</h5>
-                    <p><strong>Account Number:</strong> 09983911866</p>
-                    <p><strong>Balance:</strong> &#8369; 0.00</p>
-                    <p><strong>Note:</strong> This is my real number, please send money, I broke</p>
-                    <a href="#!" class="btn grey darken-4 waves-effect waves-light" style="width: 100%;">
-                        View Transactions
-                    </a>
-                </div>
+            <!-- Empty State -->
+            <div class="col s12 center-align grey-text" ng-if="UserAccounts.length == 0" style="padding:50px 0;">
+                <i class="material-icons large grey-text text-lighten-1">account_balance_wallet</i>
+                <h5>No linked accounts yet</h5>
+                <p>Click "Link New Account" above to add your Maya, GCash, or Bank card!</p>
             </div>
-
-            <!-- BDO Bank -->
-            <div class="col s12 m4">
-                <div class="card-panel z-depth-1">
-                    <h5>BDO Unibank</h5>
-                    <p><strong>Account Number:</strong> 0013 1149 5906</p>
-                    <p><strong>Balance:</strong> &#8369; 2,037.44</p>
-                    <p><strong>Note:</strong> This is my real Account number, please send money, I broke</p>
-                    <a href="#!" class="btn grey darken-4 waves-effect waves-light" style="width: 100%;">
-                        View Transactions
-                    </a>
-                </div>
-            </div>
-
         </div>
-        <!--Second Row -->
+        <div class="section-title">
+            <i class="material-icons amber-text text-darken-2">lightbulb</i>
+            <h4>Golden Tips</h4>
+            <div class="line"></div>
+        </div>
         <div class="row">
-
-            <!-- MariBank -->
             <div class="col s12 m4">
-                <div class="card-panel z-depth-1">
-                    <h5>MariBank</h5>
-                    <p><strong>Account Number:</strong> 1256 7476 431</p>
-                    <p><strong>Balance:</strong> &#8369; 0.16 </p>
-                    <p><strong>Note:</strong> This is my real Account number, please send money, I broke</p>
-                    <a href="#!" class="btn grey darken-4 waves-effect waves-light" style="width: 100%;">
-                        View Transactions
-                    </a>
+                <div class="card-panel tip-card z-depth-1">
+                    <i class="material-icons green-text">savings</i>
+                    <h6>Save First</h6>
+                    <p class="grey-text">Set aside at least 20% of every peso you earn.</p>
                 </div>
             </div>
-
-            <!-- Gotyme -->
             <div class="col s12 m4">
-                <div class="card-panel z-depth-1">
-                    <h5>Gotyme</h5>
-                    <p><strong>Account Number:</strong> 011143332653</p>
-                    <p><strong>Balance:</strong> &#8369; 920.00</p>
-                    <p><strong>Note:</strong> This is my real number, please send money, I broke</p>
-                    <a href="#!" class="btn grey darken-4 waves-effect waves-light" style="width: 100%;">
-                        View Transactions
-                    </a>
+                <div class="card-panel tip-card z-depth-1">
+                    <i class="material-icons blue-text">shield</i>
+                    <h6>Stay Secure</h6>
+                    <p class="grey-text">Never share your OTP or PIN with anyone.</p>
                 </div>
             </div>
-
-            <!-- CIMB -->
             <div class="col s12 m4">
-                <div class="card-panel z-depth-1">
-                    <h5>CIMB</h5>
-                    <p><strong>Account Number:</strong> 0012-3456-7890</p>
-                    <p><strong>Balance:</strong> &#8369; 11,300.75</p>
-                    <p><strong>Note:</strong> This is Fake</p>
-                    <a href="#!" class="btn grey darken-4 waves-effect waves-light" style="width: 100%;">
-                        View Transactions
-                    </a>
+                <div class="card-panel tip-card z-depth-1">
+                    <i class="material-icons amber-text text-darken-2">trending_up</i>
+                    <h6>Grow Steady</h6>
+                    <p class="grey-text">Small, consistent deposits beat big, rare ones.</p>
                 </div>
             </div>
-
         </div>
-
     </div>
+    <!-- Add / Edit Func -->
+    <div id="accModal" class="modal" style="border-radius:18px; max-width:500px;">
+        <div class="modal-content">
+            <h5 style="margin-top:0;">{{isEditingAccount ? 'Edit Account' : 'Link New Account'}}</h5>
+            <div class="row" style="margin-bottom:0;">
+                <div class="input-field col s12 m7">
+                    <input id="modalBankName" type="text" ng-model="accForm.bankName" placeholder="e.g. GCash, Maya, BPI">
+                    <label for="modalBankName" class="active">Bank / Wallet Name *</label>
+                </div>
+                <div class="col s12 m5" style="margin-top:8px;">
+                    <label>Type *</label>
+                    <select class="browser-default" ng-model="accForm.type" ng-options="t for t in AccountTypes"></select>
+                </div>
+                <div class="input-field col s12">
+                    <input id="modalAccNum" type="text" ng-model="accForm.accountNumber" placeholder="e.g. 09171234567">
+                    <label for="modalAccNum" class="active">Account Number *</label>
+                </div>
+                <div class="input-field col s12 m6">
+                    <input id="modalAccBal" type="number" step="0.01" ng-model="accForm.balance">
+                    <label for="modalAccBal" class="active">Current Balance (PHP)</label>
+                </div>
+                <div class="col s12 m6" style="margin-top:14px;">
+                    <label style="display:block;">Card Color (#RRGGBB)</label>
+                    <input type="color" ng-model="accForm.cardColor" style="width:100%; height:36px; border:none; cursor:pointer;">
+                </div>
+                <div class="input-field col s12">
+                    <input id="modalAccLabel" type="text" ng-model="accForm.label" placeholder="Optional nickname / label">
+                    <label for="modalAccLabel" class="active">Label / Nickname</label>
+                </div>
+                <div class="input-field col s12" ng-if="isEditingAccount">
+                    <input id="modalLogNote" type="text" ng-model="accForm.logNote" placeholder="e.g. Salary deposit (defaults to Manual update)">
+                    <label for="modalLogNote" class="active">Balance Change Note (Optional)</label>
+                </div>
+                <div class="col s12" style="margin-bottom:10px;">
+                    <label>
+                        <input type="checkbox" ng-model="accForm.isPinned" />
+                        <span>Pin this card to top</span>
+                    </label>
+                </div>
+            </div>
+            <!-- QR View & 1:1 Crop Upload Modal -->
+                </div>
+                <div class="modal-footer" style="padding:10px 24px;">
+                    <a href="#!" class="modal-close waves-effect btn-flat">Cancel</a>
+                    <button type="button" class="waves-effect waves-light btn btn-gold" ng-click="saveAccount()">Save Account</button>
+                </div>
+            </div>
+    <div id="qrModal" class="modal" style="border-radius:18px; max-width:480px;">
+        <div class="modal-content">
+            <h5 style="margin-top:0;">{{qrModal.title}} &mdash; QR Code</h5>
+            <p class="grey-text" style="margin-top:-4px;">{{formatAccNumber(qrModal.subtitle)}}</p>
+
+            <!-- Loading state -->
+            <div class="center-align" ng-if="qrModal.loading" style="padding:30px 0;">
+                <p class="grey-text">Loading QR code...</p>
+            </div>
+
+            <!-- View Saved QR (ONLY when rendering!) -->
+            <div class="center-align" ng-if="!qrModal.loading && qrModal.hasQr && !qrModal.showUploader">
+                <img ng-if="qrModal.base64"
+                     ng-src="data:image/jpeg;base64,{{qrModal.base64}}"
+                     alt="QR Code"
+                     style="max-width:280px; width:100%; border-radius:12px; border:1px solid #e0e0e0; padding:8px; background:#fff;" />
+                <div style="margin-top:16px;">
+                    <button type="button" class="waves-effect waves-light btn amber darken-2" ng-click="toggleQrUploader(true)">
+                        <i class="material-icons left">crop</i>Replace QR
+                    </button>
+                    <button type="button" class="waves-effect btn-flat red-text text-darken-2" ng-click="deleteQrFile()">
+                        <i class="material-icons left">delete</i>Remove
+                    </button>
+                </div>
+            </div>
+
+            <div ng-show="!qrModal.loading && qrModal.showUploader">
+                <div class="file-field input-field">
+                    <div class="btn btn-gold">
+                        <span>Choose Image</span>
+                        <input type="file" id="qrFileInput" accept="image/*"
+                               onchange="angular.element(this).scope().onQrFileSelected(this)">
+                    </div>
+                    <div class="file-path-wrapper">
+                        <input id="qrFilePath" class="file-path validate" type="text" placeholder="Select a QR photo to crop 1:1">
+                    </div>
+                </div>
+
+                <div ng-show="qrModal.hasSelectedFile" style="max-height:300px; overflow:hidden; margin:12px 0; background:#f5f5f5; border-radius:10px;">
+                    <img id="qrCropPreview" style="max-width:100%; display:block;" />
+                </div>
+
+                <div class="right-align" style="margin-top:14px;">
+                    <button type="button" class="btn-flat waves-effect" ng-if="qrModal.hasQr" ng-click="toggleQrUploader(false)">
+                        Back to QR
+                    </button>
+                    <button type="button" class="btn green waves-effect waves-light" ng-click="saveQrFile()">
+                        <i class="material-icons left">save</i>Save QR
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer" style="padding:10px 24px;">
+            <a href="#!" class="modal-close waves-effect btn-flat">Close</a>
+        </div>
+    </div>
+    <script>
+                                                        document.addEventListener('DOMContentLoaded', function() {
+                                                            if (window.M && M.Modal) {
+                                                                M.Modal.init(document.querySelectorAll('.modal'));
+                                                            }
+                                                        });
+    </script>
 </main>
 
-
-
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var quotes = [
+            ["Do not save what is left after spending, but spend what is left after saving.", "Warren Buffett"],
+            ["A penny saved is a penny earned.", "Benjamin Franklin"],
+            ["Beware of little expenses. A small leak will sink a great ship.", "Benjamin Franklin"],
+            ["Money is a terrible master but an excellent servant.", "P.T. Barnum"],
+            ["Wealth consists not in having great possessions, but in having few wants.", "Epictetus"],
+            ["The habit of saving is itself an education.", "T.T. Munger"],
+            ["Ang hindi marunong lumingon sa pinanggalingan ay hindi makararating sa paroroonan.", "Filipino Proverb"]
+        ];
+        var i = 0, t = document.getElementById('quoteText'), a = document.getElementById('quoteAuthor');
+        setInterval(function () {
+            i = (i + 1) % quotes.length;
+            t.style.opacity = a.style.opacity = 0;
+            setTimeout(function () {
+                t.textContent = '"' + quotes[i][0] + '"';
+                a.textContent = '— ' + quotes[i][1];
+                t.style.opacity = a.style.opacity = 1;
+            }, 500);
+        }, 6000);
+    });
+</script>

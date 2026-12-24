@@ -2,20 +2,100 @@
     Layout = "~/Views/Shared/_NGSBMainLayout.cshtml";
 }
 
-<main class="section" style="min-height: 80vh;">
-    <div class="container">
-        <div class="row">
-            <div class="col s12 m8 offset-m2 l6 offset-l3 center-align">
-                <div class="section">
-                    <h3 class="light grey-text text-darken-4">
-                        @ViewBag.WelcomeMessage<br />@ViewBag.WelcomeMessage2
+<main>
+    <!-- Active CMS Announcements Banner -->
+    <div ng-repeat="a in PublicCms.announcements"
+         style="padding:12px 20px; text-align:center; font-size:.95rem;"
+         ng-style="{
+       'background': a.alert_type === 'danger' ? '#ffebee' : (a.alert_type === 'warning' ? '#fff8e1' : '#e3f2fd'),
+       'color': a.alert_type === 'danger' ? '#b71c1c' : (a.alert_type === 'warning' ? '#6d4c00' : '#0d47a1'),
+       'border-bottom': '1px solid rgba(0,0,0,.08)'
+     }">
+        <strong><i class="material-icons tiny" style="vertical-align:middle;">campaign</i> {{a.title}}:</strong> {{a.message}}
+    </div>
+    <section class="ngsb-hero">
+        <div class="container">
+            <div class="row valign-wrapper" style="margin-bottom:0; flex-wrap:wrap;">
+                <div class="col s12 m7">
+                    <div class="hero-sub" style="margin-top:10px;">New Gold Standard Bank</div>
+                    <h3 class="hero-title">
+                        {{PublicCms.hero.length ? PublicCms.hero[0].heading : '@ViewBag.WelcomeMessage @ViewBag.WelcomeMessage2'}}
                     </h3>
-                    <p class="flow-text grey-text text-darken-1">
-                        Last Sync: May 12, 2026
-                        <br />
-                        Balance: 53,100 Php
+                    <p class="hero-desc">
+                        {{PublicCms.hero.length ? PublicCms.hero[0].subtitle : 'Your wallets and banks, all in one place.'}}
+                        <i class="material-icons tiny amber-text">auto_awesome</i>
                     </p>
                 </div>
+                <div class="col s12 m5">
+                    <div class="glass-box">
+                        <div class="label"><i class="material-icons tiny">account_balance_wallet</i> Balance</div>
+                        <div class="amount">&#8369; {{getTotalBalance() | number:2}}</div>
+                        <div class="grey-text text-lighten-1" style="font-size:.85rem;"><i class="material-icons tiny">sync</i> Synced with NGSB Android</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="card-panel lift-card z-depth-3">
+            <div class="valign-wrapper" style="gap:14px;">
+                <i class="material-icons amber-text" style="font-size:2.4rem;">tips_and_updates</i>
+                <span style="font-size:1.1rem; color:#424242;">Everything you need is one tap away. Pick a shortcut below to get started.</span>
+            </div>
+        </div>
+
+        <!-- ===== Quick links ===== -->
+        <div class="section-title">
+            <i class="material-icons amber-text text-darken-2">apps</i>
+            <h4>Quick Access</h4>
+            <div class="line"></div>
+        </div>
+
+        <div class="row ngsb-shortcut-row">
+            <div class="col s12 m6 l3">
+                <a href="/NGSB/Dashboard" ng-click="PageGo('Dashboard')" class="ngsb-shortcut-link">
+                    <div class="card-panel ngsb-card ngsb-shortcut-card hover-lift z-depth-1" style="animation-delay:.05s">
+                        <div class="card-head">
+                            <div class="icon-badge"><i class="material-icons">dashboard</i></div>
+                            <h5>Dashboard</h5>
+                        </div>
+                        <p class="grey-text text-darken-1" style="margin:0;">Track your total balance, account breakdown, and recent activity.</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col s12 m6 l3">
+                <a href="/NGSB/Accounts" ng-click="PageGo('Accounts')" class="ngsb-shortcut-link">
+                    <div class="card-panel ngsb-card ngsb-shortcut-card hover-lift z-depth-1" style="animation-delay:.12s">
+                        <div class="card-head">
+                            <div class="icon-badge"><i class="material-icons">account_balance_wallet</i></div>
+                            <h5>Accounts</h5>
+                        </div>
+                        <p class="grey-text text-darken-1" style="margin:0;">View balances, QR codes, and details of every linked bank and e-wallet.</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col s12 m6 l3">
+                <a href="/NGSB/Contacts" ng-click="PageGo('Contacts')" class="ngsb-shortcut-link">
+                    <div class="card-panel ngsb-card ngsb-shortcut-card hover-lift z-depth-1" style="animation-delay:.19s">
+                        <div class="card-head">
+                            <div class="icon-badge"><i class="material-icons">contacts</i></div>
+                            <h5>Contacts</h5>
+                        </div>
+                        <p class="grey-text text-darken-1" style="margin:0;">Manage saved recipients, payment channels, and quick-pay QR codes.</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col s12 m6 l3">
+                <a href="/NGSB/Settings" ng-click="PageGo('Settings')" class="ngsb-shortcut-link">
+                    <div class="card-panel ngsb-card ngsb-shortcut-card hover-lift z-depth-1" style="animation-delay:.26s">
+                        <div class="card-head">
+                            <div class="icon-badge"><i class="material-icons">settings</i></div>
+                            <h5>Settings</h5>
+                        </div>
+                        <p class="grey-text text-darken-1" style="margin:0;">Update your profile, password security, and display preferences.</p>
+                    </div>
+                </a>
             </div>
         </div>
     </div>

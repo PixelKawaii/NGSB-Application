@@ -1,0 +1,750 @@
+@{
+    ViewBag.Title = "Account Settings - NGSB";
+    Layout = "~/Views/Shared/_NGSBMainLayout.cshtml";
+}
+
+<link rel="stylesheet" href="~/Content/Business-Design/ngsb-settings.css?v=@DateTime.Now.Ticks">
+
+<main>
+    <!-- ===== Dark Hero Header ===== -->
+    <section class="ngsb-hero">
+        <div class="container">
+            <div class="row valign-wrapper" style="margin-bottom:0; flex-wrap:wrap;">
+                <div class="col s12 m7">
+                    <div class="hero-sub" style="margin-top:10px;">New Gold Standard Bank</div>
+                    <h3 class="hero-title">Account Settings</h3>
+                    <p class="hero-desc">
+                        Manage your NGSB profile, password, and display preferences
+                        <i class="material-icons tiny amber-text">tune</i>
+                    </p>
+                </div>
+                <div class="col s12 m5">
+                    <div class="glass-box">
+                        <div class="settings-hero-meta">
+                            <div class="label">
+                                <i class="material-icons tiny">verified_user</i> Account Status
+                            </div>
+                            <span class="settings-status-pill" id="heroAccountStatusPill">
+                                <span class="settings-status-dot" id="heroAccountStatusDot"></span>
+                                <span id="heroAccountStatusText">Active</span>
+                            </span>
+                        </div>
+                        <div class="settings-sync-row">
+                            <i class="material-icons">sync</i>
+                            <span>Synced with NGSB Android</span>
+                        </div>
+                        <div class="settings-sync-sub" id="heroSyncMeta">
+                            <i class="material-icons tiny" style="vertical-align:middle;">smartphone</i>
+                            Profile &amp; security linked via Firebase Auth &amp; Firestore
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- ===== Overlapping Lift Card: Section Anchor / Tab Pills ===== -->
+        <div class="card-panel lift-card z-depth-3 settings-nav-card">
+            <div class="settings-nav-wrap">
+                <div class="settings-tab-pills" role="tablist" aria-label="Account settings sections">
+                    <a href="#section-profile" class="settings-pill active" data-settings-tab="section-profile">
+                        <i class="material-icons">person_outline</i>
+                        <span>Profile</span>
+                    </a>
+                    <a href="#section-security" class="settings-pill" data-settings-tab="section-security">
+                        <i class="material-icons">lock_outline</i>
+                        <span>Security &amp; Password</span>
+                    </a>
+                    <a href="#section-preferences" class="settings-pill" data-settings-tab="section-preferences">
+                        <i class="material-icons">tune</i>
+                        <span>Preferences</span>
+                    </a>
+                    <a href="#section-session" class="settings-pill" data-settings-tab="section-session">
+                        <i class="material-icons">devices</i>
+                        <span>Session</span>
+                    </a>
+                </div>
+                <span class="dark-chip">NGSB Web</span>
+            </div>
+        </div>
+
+        <!-- ===== Row 1: Profile & Security ===== -->
+        <div class="row settings-grid-row">
+            <!-- 1. Profile Information Card (matches Android users/{uid}) -->
+            <div class="col s12 l6 settings-section-anchor" id="section-profile">
+                <div class="card-panel ngsb-card z-depth-1 settings-card" style="animation-delay:.05s;">
+                    <div class="card-head">
+                        <div class="icon-badge">
+                            <i class="material-icons">person</i>
+                        </div>
+                        <div>
+                            <h5>Profile Information</h5>
+                            <p class="settings-card-sub">Personal details synced with your NGSB Android profile</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card-body">
+                        <!--
+                            FIREBASE HOOK (Firestore: users/{uid}):
+                            On load, populate firstName, lastName, and email from Firestore users/{uid}
+                            via NGSBService / FirebaseService.
+                            On "Save Profile", call backend UpdateUserProfile(uid, firstName, lastName)
+                            to update users/{uid} in Firestore.
+                        -->
+                        <form id="settingsProfileForm" novalidate>
+                            <div class="row" style="margin-bottom:0;">
+                                <div class="input-field col s12 m6">
+                                    <i class="material-icons prefix">person_outline</i>
+                                    <input id="settingsFirstName" name="firstName" type="text" maxlength="60" autocomplete="given-name" placeholder="Enter first name">
+                                    <label for="settingsFirstName" class="active">First Name *</label>
+                                </div>
+                                <div class="input-field col s12 m6">
+                                    <i class="material-icons prefix">person_outline</i>
+                                    <input id="settingsLastName" name="lastName" type="text" maxlength="60" autocomplete="family-name" placeholder="Enter last name">
+                                    <label for="settingsLastName" class="active">Last Name *</label>
+                                </div>
+                            </div>
+
+                            <!-- Email Address (Read-only Badge with Info Hint) -->
+                            <div class="settings-readonly-box">
+                                <div class="settings-readonly-head">
+                                    <span class="settings-micro-lbl">Email Address</span>
+                                    <span class="settings-readonly-badge">
+                                        <i class="material-icons">lock</i>Read-Only
+                                    </span>
+                                </div>
+                                <div class="settings-readonly-val">
+                                    <i class="material-icons">mail_outline</i>
+                                    <span id="settingsEmailDisplay">account&#64;ngsb.ph</span>
+                                </div>
+                                <div class="settings-hint">
+                                    <i class="material-icons">info_outline</i>
+                                    <span>Your email address is tied to Firebase Authentication and cannot be edited here. Contact support if you need to transfer your login email.</span>
+                                </div>
+                            </div>
+
+                            <div class="settings-card-actions">
+                                <!-- FIREBASE HOOK: Bind click/submit to UpdateProfileFirebaseFunc(uid, firstName, lastName) -->
+                                <button type="submit" id="btnSaveProfile" class="btn btn-gold waves-effect waves-light">
+                                    <i class="material-icons left">save</i>Save Profile
+                                </button>
+                                <span class="gold-chip" style="margin:0;">
+                                    <i class="material-icons tiny" style="vertical-align:middle;">cloud_done</i>
+                                    users/{uid}
+                                </span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Change Password & Security Card -->
+            <div class="col s12 l6 settings-section-anchor" id="section-security">
+                <div class="card-panel ngsb-card z-depth-1 settings-card" style="animation-delay:.12s;">
+                    <div class="card-head">
+                        <div class="icon-badge">
+                            <i class="material-icons">lock</i>
+                        </div>
+                        <div>
+                            <h5>Change Password &amp; Security</h5>
+                            <p class="settings-card-sub">Keep your NGSB account protected across devices</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card-body">
+                        <!--
+                            FIREBASE HOOK (Firebase Auth):
+                            1. "Change Password" -> Re-authenticate with Current Password, then invoke
+                               Firebase Auth UpdatePassword(uid, currentPassword, newPassword).
+                            2. "Send Password Reset Email" -> Invoke Firebase Auth SendOobCode (PASSWORD_RESET)
+                               for the signed-in user's email address.
+                        -->
+                        <form id="settingsPasswordForm" novalidate>
+                            <div class="row" style="margin-bottom:0;">
+                                <div class="input-field col s12 pw-field-wrap">
+                                    <i class="material-icons prefix">vpn_key</i>
+                                    <input id="settingsCurrentPassword" type="password" autocomplete="current-password">
+                                    <label for="settingsCurrentPassword">Current Password *</label>
+                                    <button type="button" class="pw-toggle-btn" data-toggle-pw="settingsCurrentPassword" aria-label="Toggle current password visibility">
+                                        <i class="material-icons">visibility</i>
+                                    </button>
+                                </div>
+
+                                <div class="input-field col s12 m6 pw-field-wrap">
+                                    <i class="material-icons prefix">lock_outline</i>
+                                    <input id="settingsNewPassword" type="password" autocomplete="new-password">
+                                    <label for="settingsNewPassword">New Password *</label>
+                                    <button type="button" class="pw-toggle-btn" data-toggle-pw="settingsNewPassword" aria-label="Toggle new password visibility">
+                                        <i class="material-icons">visibility</i>
+                                    </button>
+                                </div>
+
+                                <div class="input-field col s12 m6 pw-field-wrap">
+                                    <i class="material-icons prefix">lock_reset</i>
+                                    <input id="settingsConfirmPassword" type="password" autocomplete="new-password">
+                                    <label for="settingsConfirmPassword">Confirm New Password *</label>
+                                    <button type="button" class="pw-toggle-btn" data-toggle-pw="settingsConfirmPassword" aria-label="Toggle confirm password visibility">
+                                        <i class="material-icons">visibility</i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Password Requirements Checklist -->
+                            <div class="pw-checklist" aria-live="polite">
+                                <div class="pw-checklist-title">Password Requirements</div>
+                                <div class="pw-check-item" id="reqMinLength">
+                                    <i class="material-icons">radio_button_unchecked</i>
+                                    <span>At least 6 characters (Firebase Auth minimum)</span>
+                                </div>
+                                <div class="pw-check-item" id="reqPasswordsMatch">
+                                    <i class="material-icons">radio_button_unchecked</i>
+                                    <span>New password and confirmation match</span>
+                                </div>
+                            </div>
+
+                            <div class="settings-card-actions">
+                                <!-- FIREBASE HOOK: Wire to ChangePasswordFirebaseFunc -->
+                                <button type="submit" id="btnChangePassword" class="btn btn-gold waves-effect waves-light">
+                                    <i class="material-icons left">shield</i>Change Password
+                                </button>
+                                <!-- FIREBASE HOOK: Wire to SendPasswordResetEmailFirebaseFunc -->
+                                <button type="button" id="btnSendResetEmail" class="btn btn-ghost waves-effect">
+                                    <i class="material-icons left">forward_to_inbox</i>Send Password Reset Email
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Row 2: Preferences & Session ===== -->
+        <div class="row settings-grid-row">
+            <!-- 3. Display & Privacy Preferences Card -->
+            <div class="col s12 l6 settings-section-anchor" id="section-preferences">
+                <div class="card-panel ngsb-card z-depth-1 settings-card" style="animation-delay:.18s;">
+                    <div class="card-head">
+                        <div class="icon-badge">
+                            <i class="material-icons">tune</i>
+                        </div>
+                        <div>
+                            <h5>Display &amp; Privacy Preferences</h5>
+                            <p class="settings-card-sub">Customize how balances and cards appear in your browser</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card-body">
+                        <div class="pref-list">
+                            <!-- Mask Account Numbers -->
+                            <div class="pref-row">
+                                <div class="pref-info">
+                                    <div class="pref-icon"><i class="material-icons">credit_card_off</i></div>
+                                    <div>
+                                        <div class="pref-title">Mask Account Numbers</div>
+                                        <div class="pref-desc">Hide middle digits (e.g., &bull;&bull;&bull;&bull; 1234) on account cards.</div>
+                                    </div>
+                                </div>
+                                <div class="switch ngsb-switch">
+                                    <label>
+                                        <input type="checkbox" id="prefMaskAccounts">
+                                        <span class="lever"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Hide Balances on Dashboard -->
+                            <div class="pref-row">
+                                <div class="pref-info">
+                                    <div class="pref-icon"><i class="material-icons">visibility_off</i></div>
+                                    <div>
+                                        <div class="pref-title">Hide Balances on Dashboard</div>
+                                        <div class="pref-desc">Blur total and per-card balances for added privacy in public.</div>
+                                    </div>
+                                </div>
+                                <div class="switch ngsb-switch">
+                                    <label>
+                                        <input type="checkbox" id="prefHideBalances">
+                                        <span class="lever"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Default Sort (Pinned Cards First) -->
+                            <div class="pref-row">
+                                <div class="pref-info">
+                                    <div class="pref-icon"><i class="material-icons">push_pin</i></div>
+                                    <div>
+                                        <div class="pref-title">Default Sort (Pinned Cards First)</div>
+                                        <div class="pref-desc">Keep your pinned wallets and bank accounts at the top.</div>
+                                    </div>
+                                </div>
+                                <div class="switch ngsb-switch">
+                                    <label>
+                                        <input type="checkbox" id="prefPinnedFirst">
+                                        <span class="lever"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Currency Display (PHP ₱) -->
+                            <div class="pref-row">
+                                <div class="pref-info">
+                                    <div class="pref-icon"><i class="material-icons">payments</i></div>
+                                    <div>
+                                        <div class="pref-title">
+                                            Currency Display
+                                            <span class="gold-chip" style="padding:2px 10px; font-size:.76rem; margin:0 0 0 6px;">PHP &#8369;</span>
+                                        </div>
+                                        <div class="pref-desc">Display Philippine Peso symbol (PHP &#8369;) on all amounts.</div>
+                                    </div>
+                                </div>
+                                <div class="switch ngsb-switch">
+                                    <label>
+                                        <input type="checkbox" id="prefCurrencyPhp">
+                                        <span class="lever"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="settings-card-actions" style="justify-content:space-between;">
+                            <span class="grey-text" style="font-size:.82rem;">
+                                <i class="material-icons tiny amber-text text-darken-2" style="vertical-align:middle;">storage</i>
+                                Saved automatically in this browser
+                            </span>
+                            <button type="button" id="btnResetPrefs" class="btn btn-ghost waves-effect btn-small">
+                                <i class="material-icons left">restart_alt</i>Reset Defaults
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Session & Account Actions Card -->
+            <div class="col s12 l6 settings-section-anchor" id="section-session">
+                <div class="card-panel ngsb-card z-depth-1 settings-card" style="animation-delay:.24s;">
+                    <div class="card-head">
+                        <div class="icon-badge">
+                            <i class="material-icons">devices</i>
+                        </div>
+                        <div>
+                            <h5>Session &amp; Account Actions</h5>
+                            <p class="settings-card-sub">Current web session details and cross-platform sync info</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card-body">
+                        <!-- Signed-in UID Status Box -->
+                        <div class="session-uid-box">
+                            <div class="session-uid-top">
+                                <span class="session-uid-label">Signed-In UID</span>
+                                <span class="settings-status-pill" id="sessionStatusBadge" style="padding:3px 10px; font-size:.7rem;">
+                                    <span class="settings-status-dot" id="sessionStatusDot"></span>
+                                    <span id="sessionStatusText">Checking...</span>
+                                </span>
+                            </div>
+                            <div class="session-uid-value" id="sessionUidValue">Checking session...</div>
+                        </div>
+
+                        <!-- Cross-Platform Sync Note -->
+                        <div class="session-sync-note">
+                            <i class="material-icons">sync_alt</i>
+                            <div>
+                                <strong>Android &amp; Web Sync</strong><br />
+                                Profile updates, password changes, linked accounts, and saved contacts share the same 
+                                Firebase backend so your changes reflect seamlessly across both the 
+                                <strong>NGSB Android app</strong> and <strong>NGSB Web</strong>. 
+                                Display preferences stay local to each device.
+                                Never shared your UID with anyone, including the admin. 
+                            </div>
+                        </div>
+
+                        <div class="settings-card-actions">
+                            <button type="button" id="btnSignOutSession" class="btn btn-danger-pill waves-effect">
+                                <i class="material-icons left">logout</i>Clear Local Session &amp; Sign Out
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    (function () {
+        'use strict';
+
+        var PREFS_STORAGE_KEY = 'ngsb_display_preferences_v1';
+        var PROFILE_PREVIEW_KEY = 'ngsb_profile_preview_v1';
+
+        var DEFAULT_PREFS = {
+            maskAccounts: false,
+            hideBalances: false,
+            pinnedFirst: true,
+            currencyPhp: true
+        };
+
+        function showToast(title, icon) {
+            if (window.Swal) {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: icon || 'success',
+                    title: title,
+                    showConfirmButton: false,
+                    timer: 2200,
+                    timerProgressBar: true
+                });
+            }
+        }
+
+        function showAlert(title, text, icon) {
+            if (window.Swal) {
+                return Swal.fire({
+                    title: title,
+                    text: text,
+                    icon: icon || 'info',
+                    confirmButtonColor: '#ff9800'
+                });
+            }
+            return Promise.resolve({ isConfirmed: true });
+        }
+
+        function loadPreferences() {
+            try {
+                var raw = localStorage.getItem(PREFS_STORAGE_KEY);
+                if (!raw) return Object.assign({}, DEFAULT_PREFS);
+                return Object.assign({}, DEFAULT_PREFS, JSON.parse(raw));
+            } catch (e) {
+                return Object.assign({}, DEFAULT_PREFS);
+            }
+        }
+
+        function savePreferences(prefs) {
+            try {
+                localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(prefs));
+            } catch (e) {
+                // Ignore storage quota errors in private mode
+            }
+        }
+
+        function initSectionTabs() {
+            var pills = document.querySelectorAll('[data-settings-tab]');
+            pills.forEach(function (pill) {
+                pill.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    var targetId = pill.getAttribute('data-settings-tab');
+                    var targetEl = document.getElementById(targetId);
+
+                    pills.forEach(function (p) { p.classList.remove('active'); });
+                    pill.classList.add('active');
+
+                    if (targetEl) {
+                        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+        }
+
+        function initSessionStatus() {
+            var uid = sessionStorage.getItem('userId');
+            var heroPillText = document.getElementById('heroAccountStatusText');
+            var heroDot = document.getElementById('heroAccountStatusDot');
+            var sessionText = document.getElementById('sessionStatusText');
+            var sessionDot = document.getElementById('sessionStatusDot');
+            var uidDisplay = document.getElementById('sessionUidValue');
+            var emailDisplay = document.getElementById('settingsEmailDisplay');
+
+            if (uid && uid.trim().length > 0) {
+                if (heroPillText) heroPillText.textContent = 'Signed In';
+                if (heroDot) heroDot.classList.remove('dot-warn');
+                if (sessionText) sessionText.textContent = 'Active Session';
+                if (sessionDot) sessionDot.classList.remove('dot-warn');
+                if (uidDisplay) uidDisplay.textContent = uid;
+            } else {
+                if (heroPillText) heroPillText.textContent = 'Local Preview';
+                if (heroDot) heroDot.classList.add('dot-warn');
+                if (sessionText) sessionText.textContent = 'No Active UID';
+                if (sessionDot) sessionDot.classList.add('dot-warn');
+                if (uidDisplay) uidDisplay.textContent = 'Not signed in (sessionStorage.userId is empty)';
+            }
+
+            // Optional preview email if cached in sessionStorage
+            var cachedEmail = sessionStorage.getItem('userEmail');
+            if (cachedEmail && emailDisplay) {
+                emailDisplay.textContent = cachedEmail;
+            }
+        }
+
+        function initProfileForm() {
+            var form = document.getElementById('settingsProfileForm');
+            var firstInput = document.getElementById('settingsFirstName');
+            var lastInput = document.getElementById('settingsLastName');
+            var emailDisplay = document.getElementById('settingsEmailDisplay');
+            var uid = sessionStorage.getItem('userId');
+
+            // Load real profile from Firestore on page open
+            if (uid) {
+                $.getJSON('/NGSB/GetProfileFirebase', { uid: uid }, function (res) {
+                    if (res && res.found && res.profile) {
+                        if (firstInput) firstInput.value = res.profile.firstName || '';
+                        if (lastInput) lastInput.value = res.profile.lastName || '';
+                        if (emailDisplay && res.profile.email) {
+                            emailDisplay.textContent = res.profile.email;
+                            sessionStorage.setItem('userEmail', res.profile.email);
+                        }
+                        if (window.M && M.updateTextFields) M.updateTextFields();
+                    }
+                });
+            }
+
+            if (!form) return;
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var firstName = (firstInput ? firstInput.value : '').trim();
+                var lastName = (lastInput ? lastInput.value : '').trim();
+
+                if (!firstName || !lastName) {
+                    showAlert(
+                        'Missing Required Fields',
+                        'Please enter both your First Name and Last Name before saving.',
+                        'warning'
+                    );
+                    return;
+                }
+
+                if (!uid) {
+                    showAlert('Not Logged In', 'Please log in first to update your profile.', 'warning');
+                    return;
+                }
+
+                $.post('/NGSB/UpdateProfileFirebase', {
+                    uid: uid,
+                    firstName: firstName,
+                    lastName: lastName
+                }, function (res) {
+                    if (res && res.success) {
+                        showAlert('Profile Updated', res.message, 'success');
+                    } else {
+                        showAlert('Error', (res && res.message) || 'Failed to update profile.', 'error');
+                    }
+                });
+            });
+        }
+
+        function initPasswordSection() {
+            var form = document.getElementById('settingsPasswordForm');
+            var currentInput = document.getElementById('settingsCurrentPassword');
+            var newInput = document.getElementById('settingsNewPassword');
+            var confirmInput = document.getElementById('settingsConfirmPassword');
+            var reqMinLength = document.getElementById('reqMinLength');
+            var reqMatch = document.getElementById('reqPasswordsMatch');
+            var resetBtn = document.getElementById('btnSendResetEmail');
+
+            // Show / Hide Password Eye Toggles
+            document.querySelectorAll('[data-toggle-pw]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var inputId = btn.getAttribute('data-toggle-pw');
+                    var inputEl = document.getElementById(inputId);
+                    var iconEl = btn.querySelector('i');
+                    if (!inputEl) return;
+
+                    var isPassword = inputEl.getAttribute('type') === 'password';
+                    inputEl.setAttribute('type', isPassword ? 'text' : 'password');
+                    if (iconEl) {
+                        iconEl.textContent = isPassword ? 'visibility_off' : 'visibility';
+                    }
+                });
+            });
+
+            function setRequirementState(el, passed) {
+                if (!el) return;
+                var icon = el.querySelector('i');
+                if (passed) {
+                    el.classList.add('is-valid');
+                    if (icon) icon.textContent = 'check_circle';
+                } else {
+                    el.classList.remove('is-valid');
+                    if (icon) icon.textContent = 'radio_button_unchecked';
+                }
+            }
+
+            function updatePasswordChecklist() {
+                var newVal = newInput ? newInput.value : '';
+                var confirmVal = confirmInput ? confirmInput.value : '';
+                var hasMinLen = newVal.length >= 6;
+                var matches = newVal.length > 0 && newVal === confirmVal;
+
+                setRequirementState(reqMinLength, hasMinLen);
+                setRequirementState(reqMatch, matches);
+            }
+
+            if (newInput) newInput.addEventListener('input', updatePasswordChecklist);
+            if (confirmInput) confirmInput.addEventListener('input', updatePasswordChecklist);
+            updatePasswordChecklist();
+
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var currentVal = currentInput ? currentInput.value : '';
+                    var newVal = newInput ? newInput.value : '';
+                    var confirmVal = confirmInput ? confirmInput.value : '';
+
+                    if (!currentVal || !newVal || !confirmVal) {
+                        showAlert(
+                            'Incomplete Password Fields',
+                            'Please fill in your Current Password, New Password, and Confirm New Password.',
+                            'warning'
+                        );
+                        return;
+                    }
+
+                    if (newVal.length < 6) {
+                        showAlert(
+                            'Password Too Short',
+                            'Firebase Authentication requires a new password of at least 6 characters.',
+                            'warning'
+                        );
+                        return;
+                    }
+
+                    if (newVal !== confirmVal) {
+                        showAlert(
+                            'Passwords Do Not Match',
+                            'Your New Password and Confirm New Password entries must match.',
+                            'error'
+                        );
+                        return;
+                    }
+
+                    var email = sessionStorage.getItem('userEmail') ||
+                        ((document.getElementById('settingsEmailDisplay') || {}).textContent || '').trim();
+
+                    if (!email || email.indexOf('@@') === -1) {
+                        showAlert('Missing Email', 'Please reload Settings while logged in.', 'warning');
+                        return;
+                    }
+
+                    $.post('/NGSB/ChangePasswordFirebase', {
+                        email: email,
+                        currentPassword: currentVal,
+                        newPassword: newVal
+                    }, function (res) {
+                        if (res && res.success) {
+                            showAlert('Password Updated!', res.message, 'success').then(function () {
+                                form.reset();
+                                updatePasswordChecklist();
+                                if (window.M && M.updateTextFields) M.updateTextFields();
+                            });
+                        } else {
+                            showAlert('Update Failed', (res && res.message) || 'Could not change password.', 'error');
+                        }
+                    });
+                });
+            }
+
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function () {
+                    var emailText = (document.getElementById('settingsEmailDisplay') || {}).textContent || 'your registered email';
+                    if (window.Swal) {
+                        Swal.fire({
+                            title: 'Send Password Reset Email?',
+                            text: 'A Firebase password reset link will be sent to ' + emailText + '.',
+                            icon: 'question',
+                            showCancelButton: true,
+                            confirmButtonColor: '#ff9800',
+                            cancelButtonColor: '#757575',
+                            confirmButtonText: 'Send Reset Link'
+                        }).then(function (result) {
+                            if (result.isConfirmed) {
+                                $.post('/NGSB/SendPasswordResetFirebase', { email: emailText.trim() }, function (res) {
+                                    if (res && res.success) {
+                                        showAlert('Email Sent', res.message, 'success');
+                                    } else {
+                                        showAlert('Error', (res && res.message) || 'Could not send reset email.', 'error');
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
+            }
+        }
+
+        function initPreferences() {
+            var prefs = loadPreferences();
+
+            var controls = [
+                { id: 'prefMaskAccounts', key: 'maskAccounts', label: 'Mask Account Numbers' },
+                { id: 'prefHideBalances', key: 'hideBalances', label: 'Hide Balances on Dashboard' },
+                { id: 'prefPinnedFirst', key: 'pinnedFirst', label: 'Default Sort (Pinned Cards First)' },
+                { id: 'prefCurrencyPhp', key: 'currencyPhp', label: 'Currency Display (PHP \u20B1)' }
+            ];
+
+            controls.forEach(function (ctrl) {
+                var el = document.getElementById(ctrl.id);
+                if (!el) return;
+
+                el.checked = Boolean(prefs[ctrl.key]);
+
+                el.addEventListener('change', function () {
+                    prefs[ctrl.key] = el.checked;
+                    savePreferences(prefs);
+                    showToast(ctrl.label + ': ' + (el.checked ? 'Enabled' : 'Disabled'), 'success');
+                });
+            });
+
+            var resetBtn = document.getElementById('btnResetPrefs');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function () {
+                    prefs = Object.assign({}, DEFAULT_PREFS);
+                    savePreferences(prefs);
+                    controls.forEach(function (ctrl) {
+                        var el = document.getElementById(ctrl.id);
+                        if (el) el.checked = Boolean(prefs[ctrl.key]);
+                    });
+                    showToast('Display preferences reset to defaults', 'info');
+                });
+            }
+        }
+
+        function initSessionSignOut() {
+            var signOutBtn = document.getElementById('btnSignOutSession');
+            if (!signOutBtn) return;
+
+            signOutBtn.addEventListener('click', function () {
+                if (window.Swal) {
+                    Swal.fire({
+                        title: 'Clear Local Session & Sign Out?',
+                        text: 'This clears your local browser session and returns you to the NGSB Login page.',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#c62828',
+                        cancelButtonColor: '#757575',
+                        confirmButtonText: 'Yes, Sign Out'
+                    }).then(function (result) {
+                        if (result.isConfirmed) {
+                            sessionStorage.clear();
+                            window.location.href = '/NGSB/Login';
+                        }
+                    });
+                } else {
+                    sessionStorage.clear();
+                    window.location.href = '/NGSB/Login';
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            initSectionTabs();
+            initSessionStatus();
+            initProfileForm();
+            initPasswordSection();
+            initPreferences();
+            initSessionSignOut();
+        });
+    })();
+</script>

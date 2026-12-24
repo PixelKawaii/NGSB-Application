@@ -1,0 +1,357 @@
+@{
+    Layout = "~/Views/Shared/_NGSBMainLayout.cshtml";
+    ViewBag.Title = "Financial Dashboard - NGSB";
+}
+
+<main class="dash-page">
+    <!-- ===== Hero Header ===== -->
+    <section class="ngsb-hero">
+        <div class="container">
+            <div class="row valign-wrapper" style="margin-bottom:0; flex-wrap:wrap;">
+                <div class="col s12 m7">
+                    <div class="hero-sub" style="margin-top:8px;">New Gold Standard Bank</div>
+                    <h3 class="hero-title">Financial Dashboard</h3>
+                    <p class="hero-desc">
+                        Your personalized financial overview &mdash; track combined balances, pinned cards, and account activity synced across Web &amp; Android.
+                        <i class="material-icons tiny amber-text">auto_awesome</i>
+                    </p>
+                </div>
+                <div class="col s12 m5">
+                    <div class="glass-box dash-total-box">
+                        <div class="label">
+                            <i class="material-icons tiny">account_balance_wallet</i> Total Balance
+                        </div>
+                        <div class="amount">&#8369; {{getTotalBalance() | number:2}}</div>
+                        <div class="dash-glass-meta">
+                            <i class="material-icons tiny amber-text text-lighten-2">layers</i>
+                            <span>across {{UserAccounts.length}} linked {{UserAccounts.length === 1 ? 'account' : 'accounts'}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- ===== Overlapping Quick-Action Strip (.lift-card) ===== -->
+        <div class="card-panel lift-card z-depth-3 dash-action-strip">
+            <div class="dash-action-info">
+                <div class="icon-badge dash-action-badge">
+                    <i class="material-icons">bolt</i>
+                </div>
+                <div>
+                    <div class="dash-eyebrow">Quick Actions</div>
+                    <div class="dash-action-sub">Jump directly to your accounts, saved contacts, or workspace settings.</div>
+                </div>
+            </div>
+            <div class="dash-action-buttons">
+                <a href="" class="waves-effect waves-light btn btn-gold" ng-click="PageGo('Accounts')">
+                    <i class="material-icons left">account_balance_wallet</i>Accounts
+                </a>
+                <a href="" class="waves-effect btn btn-ghost dash-outline-btn" ng-click="PageGo('Contacts')">
+                    <i class="material-icons left">contacts</i>Contacts
+                </a>
+                <a href="" class="waves-effect btn btn-ghost dash-outline-btn" ng-click="PageGo('Settings')">
+                    <i class="material-icons left">settings</i>Settings
+                </a>
+            </div>
+        </div>
+
+        <!-- ===== KPI Summary Row ===== -->
+        <div class="section-title">
+            <i class="material-icons amber-text text-darken-2">insights</i>
+            <h4>Portfolio Summary</h4>
+            <div class="line"></div>
+        </div>
+
+        <div class="row dash-kpi-row">
+            <!-- KPI 1: Total Linked Accounts -->
+            <div class="col s12 m6 l3 dash-kpi-col">
+                <div class="card-panel ngsb-card hover-lift z-depth-1 dash-kpi-card" style="animation-delay:.04s;">
+                    <div class="dash-kpi-head">
+                        <div class="icon-badge dash-kpi-icon">
+                            <i class="material-icons">account_balance</i>
+                        </div>
+                        <span class="dark-chip dash-kpi-tag">Total</span>
+                    </div>
+                    <div class="dash-kpi-label">Linked Accounts</div>
+                    <div class="dash-kpi-value">{{UserAccounts.length}}</div>
+                    <div class="dash-kpi-hint">Active banks &amp; e-wallets</div>
+                </div>
+            </div>
+
+            <!-- KPI 2: Pinned Cards -->
+            <div class="col s12 m6 l3 dash-kpi-col">
+                <div class="card-panel ngsb-card hover-lift z-depth-1 dash-kpi-card" style="animation-delay:.10s;">
+                    <div class="dash-kpi-head">
+                        <div class="icon-badge dash-kpi-icon">
+                            <i class="material-icons">push_pin</i>
+                        </div>
+                        <span class="gold-chip dash-kpi-chip">Priority</span>
+                    </div>
+                    <div class="dash-kpi-label">Pinned Cards</div>
+                    <div class="dash-kpi-value">{{(UserAccounts | filter:{isPinned:true}:true).length}}</div>
+                    <div class="dash-kpi-hint">Featured at the top of your list</div>
+                </div>
+            </div>
+
+            <!-- KPI 3: QR-Ready Accounts -->
+            <div class="col s12 m6 l3 dash-kpi-col">
+                <div class="card-panel ngsb-card hover-lift z-depth-1 dash-kpi-card" style="animation-delay:.16s;">
+                    <div class="dash-kpi-head">
+                        <div class="icon-badge dash-kpi-icon">
+                            <i class="material-icons">qr_code_2</i>
+                        </div>
+                        <span class="gold-chip dash-kpi-chip">Scan &amp; Pay</span>
+                    </div>
+                    <div class="dash-kpi-label">QR-Ready Accounts</div>
+                    <div class="dash-kpi-value">{{(UserAccounts | filter:{hasQr:true}:true).length}}</div>
+                    <div class="dash-kpi-hint">Cards with uploaded QR codes</div>
+                </div>
+            </div>
+
+            <!-- KPI 4: Account Types Breakdown -->
+            <div class="col s12 m6 l3 dash-kpi-col">
+                <div class="card-panel ngsb-card hover-lift z-depth-1 dash-kpi-card" style="animation-delay:.22s;">
+                    <div class="dash-kpi-head">
+                        <div class="icon-badge dash-kpi-icon">
+                            <i class="material-icons">donut_small</i>
+                        </div>
+                        <span class="dark-chip dash-kpi-tag">Mix</span>
+                    </div>
+                    <div class="dash-kpi-label">Account Types</div>
+                    <div class="dash-type-list">
+                        <div class="dash-type-row">
+                            <span class="dash-type-name">
+                                <span class="dash-dot dash-dot-gold"></span>E-Wallet
+                            </span>
+                            <span class="dash-type-count">{{(UserAccounts | filter:{type:'E-Wallet'}:true).length}}</span>
+                        </div>
+                        <div class="dash-type-row">
+                            <span class="dash-type-name">
+                                <span class="dash-dot dash-dot-orange"></span>E-Bank
+                            </span>
+                            <span class="dash-type-count">{{(UserAccounts | filter:{type:'E-Bank'}:true).length}}</span>
+                        </div>
+                        <div class="dash-type-row">
+                            <span class="dash-type-name">
+                                <span class="dash-dot dash-dot-dark"></span>Bank
+                            </span>
+                            <span class="dash-type-count">{{(UserAccounts | filter:{type:'Bank'}:true).length}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Pinned & Top Accounts Preview ===== -->
+        <div class="section-title dash-section-between">
+            <div class="dash-section-left">
+                <i class="material-icons amber-text text-darken-2">star</i>
+                <h4>Pinned &amp; Top Accounts</h4>
+            </div>
+            <div class="line hide-on-small-only"></div>
+            <a href="" class="gold-link dash-manage-link" ng-click="PageGo('Accounts')">
+                <span>Manage All Accounts</span>
+                <i class="material-icons tiny">arrow_forward</i>
+            </a>
+        </div>
+
+        <div class="row" ng-if="UserAccounts.length > 0">
+            <div class="col s12 m6 l4" ng-repeat="acc in UserAccounts | orderBy:['-isPinned','-balance'] | limitTo:6">
+                <div class="card bank-card z-depth-2 dash-acc-card">
+                    <div class="bank-top acc-card-top"
+                         ng-style="acc.cardColor ? {'background': acc.cardColor} : {}"
+                         ng-class="!acc.cardColor ? getGradientClass(acc.bankName) : ''">
+                        <div class="acc-card-head">
+                            <div class="bank-logo" title="{{acc.type}}">
+                                <i class="material-icons">{{getTypeIcon(acc.type)}}</i>
+                            </div>
+                            <span class="acc-status">
+                                <span class="dot"></span>{{acc.isPinned ? 'Pinned' : acc.type}}
+                            </span>
+                        </div>
+                        <div class="bank-name truncate" title="{{acc.bankName}}">{{acc.bankName}}</div>
+                        <div class="acc-number truncate">{{formatAccNumber(acc.accountNumber)}}</div>
+                    </div>
+
+                    <div class="bank-body acc-card-body dash-acc-body">
+                        <div class="dash-acc-bal-row">
+                            <div>
+                                <div class="bal-label">Balance</div>
+                                <div class="bal">&#8369; {{acc.balance | number:2}}</div>
+                            </div>
+                            <span class="gold-chip dash-acc-qr-chip" ng-if="acc.hasQr" title="QR Code available">
+                                <i class="material-icons tiny">qr_code_2</i> QR
+                            </span>
+                        </div>
+                        <div class="dash-acc-footer">
+                            <span class="dash-acc-type-pill">{{acc.type}}</span>
+                            <a href="" class="gold-link dash-acc-view" ng-click="PageGo('Accounts')">
+                                Details <i class="material-icons tiny">chevron_right</i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clean Empty State when UserAccounts is empty -->
+        <div class="card-panel ngsb-card z-depth-1 dash-empty-card center-align" ng-if="UserAccounts.length == 0">
+            <div class="dash-empty-icon">
+                <i class="material-icons">account_balance_wallet</i>
+            </div>
+            <h5>No Linked Accounts Yet</h5>
+            <p class="grey-text text-darken-1 dash-empty-desc">
+                Link your GCash, Maya, E-Bank, or traditional bank accounts to view live balances, pinned cards, and portfolio insights here.
+            </p>
+            <a href="" class="waves-effect waves-light btn btn-gold" ng-click="PageGo('Accounts')">
+                <i class="material-icons left">add</i>Link Your First Account
+            </a>
+        </div>
+
+        <!-- ===== Recent Balance Activity & Portfolio Allocation ===== -->
+        <div class="section-title">
+            <i class="material-icons amber-text text-darken-2">history</i>
+            <h4>Activity &amp; Distribution</h4>
+            <div class="line"></div>
+        </div>
+
+        <div class="row">
+            <!-- Recent Balance Activity Card (Firestore users/{uid}/balanceLogs ready) -->
+            <div class="col s12 l8">
+                <div class="card-panel ngsb-card z-depth-1 dash-activity-card">
+                    <div class="dash-panel-head">
+                        <div class="card-head" style="margin-bottom:0;">
+                            <div class="icon-badge">
+                                <i class="material-icons">receipt_long</i>
+                            </div>
+                            <div>
+                                <h5>Recent Balance Activity</h5>
+                                <div class="dash-panel-sub">Synced with Firestore balance history</div>
+                            </div>
+                        </div>
+                        <span class="dark-chip">Balance Logs</span>
+                    </div>
+
+                    <!--
+                        BACKEND WIRING HOOK (Firestore: users/{uid}/balanceLogs)
+                        Bind $scope.BalanceLogs in controller.js (ordered by timestamp desc) with fields:
+                          - log.bankName (or log.accountName) : string
+                          - log.note                          : string (e.g. "Salary deposit", "Manual update")
+                          - log.previousBalance               : number
+                          - log.newBalance                    : number
+                          - log.delta (or newBalance - previousBalance) : number
+                          - log.timestamp                     : date / ISO string
+                    -->
+
+                    <!-- Live BalanceLogs List (renders automatically once $scope.BalanceLogs is populated) -->
+                    <ul class="dash-log-list" ng-if="BalanceLogs && BalanceLogs.length > 0">
+                        <li class="dash-log-item" ng-repeat="log in BalanceLogs | limitTo:8">
+                            <div class="dash-log-icon" ng-class="{'is-credit': (log.delta >= 0), 'is-debit': (log.delta < 0)}">
+                                <i class="material-icons">{{log.delta >= 0 ? 'south_west' : 'north_east'}}</i>
+                            </div>
+                            <div class="dash-log-main">
+                                <div class="dash-log-title">{{log.bankName || log.accountName || 'Account Update'}}</div>
+                                <div class="dash-log-note">
+                                    {{log.note || 'Manual balance update'}}
+                                    <span ng-if="log.timestamp"> &bull; {{log.timestamp | date:'MMM d, y h:mm a'}}</span>
+                                </div>
+                            </div>
+                            <div class="dash-log-amounts right-align">
+                                <div class="dash-log-delta" ng-class="{'green-text text-darken-2': (log.delta >= 0), 'red-text text-darken-2': (log.delta < 0)}">
+                                    {{log.delta >= 0 ? '+' : '-'}}&#8369; {{(log.delta >= 0 ? log.delta : -log.delta) | number:2}}
+                                </div>
+                                <div class="dash-log-newbal">Bal: &#8369; {{log.newBalance | number:2}}</div>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <!-- Styled Empty / Ready State when BalanceLogs is not yet loaded or empty -->
+                    <div class="dash-log-empty" ng-if="!BalanceLogs || BalanceLogs.length === 0">
+                        <i class="material-icons dash-log-empty-icon">timeline</i>
+                        <div class="dash-log-empty-title">No Recent Balance Logs Yet</div>
+                        <p class="dash-log-empty-desc">
+                            Whenever you update an account balance on Web or the NGSB Android app, each change and note from
+                            <code>users/{uid}/balanceLogs</code> will appear in this timeline.
+                        </p>
+                        <div class="dash-log-tags">
+                            <span class="gold-chip">Deposits &amp; Top-Ups</span>
+                            <span class="gold-chip">Manual Updates</span>
+                            <span class="gold-chip">Android Sync</span>
+                        </div>
+                        <div style="margin-top:14px;">
+                            <a href="" class="waves-effect btn btn-ghost dash-outline-btn" ng-click="PageGo('Accounts')">
+                                <i class="material-icons left">edit</i>Update Account Balances
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Distribution & Quick Sync Card -->
+            <div class="col s12 l4">
+                <div class="card-panel ngsb-card z-depth-1 dash-dist-card">
+                    <div class="card-head">
+                        <div class="icon-badge">
+                            <i class="material-icons">pie_chart</i>
+                        </div>
+                        <div>
+                            <h5>Account Mix</h5>
+                            <div class="dash-panel-sub">Distribution by type</div>
+                        </div>
+                    </div>
+
+                    <div class="dash-bar-group">
+                        <div class="dash-bar-meta">
+                            <span>E-Wallet</span>
+                            <strong>{{(UserAccounts | filter:{type:'E-Wallet'}:true).length}}</strong>
+                        </div>
+                        <div class="dash-bar-track">
+                            <div class="dash-bar-fill dash-fill-gold"
+                                 ng-style="{'width': (UserAccounts.length ? (((UserAccounts | filter:{type:'E-Wallet'}:true).length / UserAccounts.length) * 100) : 0) + '%'}"></div>
+                        </div>
+                    </div>
+
+                    <div class="dash-bar-group">
+                        <div class="dash-bar-meta">
+                            <span>E-Bank</span>
+                            <strong>{{(UserAccounts | filter:{type:'E-Bank'}:true).length}}</strong>
+                        </div>
+                        <div class="dash-bar-track">
+                            <div class="dash-bar-fill dash-fill-orange"
+                                 ng-style="{'width': (UserAccounts.length ? (((UserAccounts | filter:{type:'E-Bank'}:true).length / UserAccounts.length) * 100) : 0) + '%'}"></div>
+                        </div>
+                    </div>
+
+                    <div class="dash-bar-group">
+                        <div class="dash-bar-meta">
+                            <span>Traditional Bank</span>
+                            <strong>{{(UserAccounts | filter:{type:'Bank'}:true).length}}</strong>
+                        </div>
+                        <div class="dash-bar-track">
+                            <div class="dash-bar-fill dash-fill-dark"
+                                 ng-style="{'width': (UserAccounts.length ? (((UserAccounts | filter:{type:'Bank'}:true).length / UserAccounts.length) * 100) : 0) + '%'}"></div>
+                        </div>
+                    </div>
+
+                    <div class="dash-sync-box">
+                        <div class="dash-sync-title">
+                            <i class="material-icons tiny amber-text text-darken-2">cloud_done</i>
+                            <span>NGSB Cloud Sync</span>
+                        </div>
+                        <p class="dash-sync-desc">
+                            Your linked accounts, pinned order, and QR codes stay in sync with the NGSB Android app via Firebase Firestore.
+                        </p>
+                        <a href="" class="gold-link dash-manage-link" ng-click="PageGo('Settings')">
+                            <span>Configure Preferences</span>
+                            <i class="material-icons tiny">arrow_forward</i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<link rel="stylesheet" href="~/Content/Business-Design/ngsb-dashboard.css?v=@DateTime.Now.Ticks">

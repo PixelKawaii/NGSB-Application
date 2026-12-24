@@ -1,0 +1,426 @@
+@{
+    Layout = "~/Views/Shared/_NGSBLayout.cshtml";
+}
+<main>
+    <!-- ===== Hero Section ===== -->
+    <section class="ngsb-hero">
+        <div class="container">
+            <div class="admin-top">
+                <div>
+                    <div class="hero-sub">New Gold Standard Bank Administration</div>
+                    <h3 class="hero-title">Content Management System</h3>
+                    <p class="hero-desc" style="margin:0;">Update website content for Home, Contact, Accounts and About pages without touching the code.</p>
+                </div>
+                <div class="admin-nav-links">
+                    <a href="/NGSB/Admin" class="admin-nav-btn">
+                        <i class="material-icons">dashboard</i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="/NGSB/Login" class="admin-logout">
+                        <i class="material-icons">exit_to_app</i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="row" style="margin-top:28px; margin-bottom:0;">
+                <div class="col s12 m6 l4">
+                    <div class="glass-box" style="padding:14px 20px;">
+                        <div class="label"><i class="material-icons tiny">library_books</i> Total Entries</div>
+                        <div class="amount" style="font-size:1.6rem;">{{cmsTotals().all}} Items</div>
+                        <div class="grey-text text-lighten-1" style="font-size:.82rem;"><i class="material-icons tiny">layers</i> Across {{cmsTabs.length}} website pages</div>
+                    </div>
+                </div>
+                <div class="col s12 m6 l4">
+                    <div class="glass-box" style="padding:14px 20px;">
+                        <div class="label"><i class="material-icons tiny">visibility</i> Published</div>
+                        <div class="amount" style="font-size:1.6rem;">{{cmsTotals().active}} Active</div>
+                        <div class="grey-text text-lighten-1" style="font-size:.82rem;"><i class="material-icons tiny">visibility_off</i> {{cmsTotals().all - cmsTotals().active}} hidden / inactive</div>
+                    </div>
+                </div>
+                <div class="col s12 m12 l4">
+                    <div class="glass-box" style="padding:14px 20px;">
+                        <div class="label"><i class="material-icons tiny">edit_note</i> Now Editing</div>
+                        <div class="amount" style="font-size:1.6rem;">{{cms.tab.page}} Page</div>
+                        <div class="grey-text text-lighten-1" style="font-size:.82rem;"><i class="material-icons tiny">{{cmsCurrent().icon}}</i> {{cmsCurrent().label}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- ===== Top Info Banner ===== -->
+        <div class="card-panel lift-card z-depth-3" style="margin-top:-35px; border-radius:18px; border-left:6px solid #ffc107;">
+            <div class="valign-wrapper" style="gap:16px; flex-wrap:wrap; justify-content:space-between;">
+                <div class="valign-wrapper" style="gap:14px;">
+                    <i class="material-icons amber-text" style="font-size:2.4rem;">web</i>
+                    <div>
+                        <div style="font-size:1.15rem; font-weight:500; color:#212121;">Website Content Control Panel</div>
+                        <p class="grey-text text-darken-1" style="margin:2px 0 0; font-size:.9rem;">
+                            Pick a page category below, choose a content section, then use the form to add entries. Click
+                            <strong class="amber-text text-darken-3">Edit</strong> on any published item to load it into the form.
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    <span class="admin-meta-pill">
+                        <i class="material-icons tiny">storage</i>
+                        <span>Live Firestore Sync</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 5.1 Content Category Tabs ===== -->
+        <div class="cms-tabs">
+            <div class="cms-tab" ng-repeat="tab in cmsTabs" ng-class="{ active: cms.tab.key === tab.key }" ng-click="cmsSelectTab(tab)">
+                <div class="icon-badge"><i class="material-icons">{{tab.icon}}</i></div>
+                <div>
+                    <div class="tab-label">{{tab.label}}</div>
+                    <div class="tab-page">{{tab.page}} Page</div>
+                </div>
+                <span class="tab-count">{{cmsTabCount(tab)}}</span>
+            </div>
+        </div>
+
+        <!-- Sub-sections inside the selected tab -->
+        <div class="cms-subtabs">
+            <span class="cms-subtab" ng-repeat="key in cms.tab.sections" ng-class="{ active: cms.sectionKey === key }" ng-click="cmsSelectSection(key)">
+                <i class="material-icons">{{cmsSections[key].icon}}</i>
+                {{cmsSections[key].label}}
+                <span style="opacity:.7;">({{cmsSections[key].items.length}})</span>
+            </span>
+        </div>
+
+        <!-- ===== 5.2 Unified Add / Edit Form + Live Preview ===== -->
+        <div class="row" id="cmsForm" style="margin-top:20px;">
+            <!-- Form -->
+            <div class="col s12 l8">
+                <div class="card-panel ngsb-card z-depth-2 cms-form" style="border-radius:20px; border-top:5px solid #ffc107; padding:28px 30px;">
+                    <div class="admin-card-head-bar">
+                        <div class="valign-wrapper" style="gap:12px;">
+                            <div class="icon-badge">
+                                <i class="material-icons" ng-show="cms.editIndex != null">edit</i>
+                                <i class="material-icons" ng-hide="cms.editIndex != null">add</i>
+                            </div>
+                            <div>
+                                <h5 style="margin:0; font-weight:400; color:#212121;">
+                                    <span ng-show="cms.editIndex != null">Update Entry (Row #{{cms.editIndex + 1}})</span>
+                                    <span ng-hide="cms.editIndex != null">Add New Entry</span>
+                                </h5>
+                                <span class="grey-text text-darken-1" style="font-size:.85rem;">{{cmsCurrent().label}} &mdash; fields with an asterisk (*) are mandatory</span>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="admin-meta-pill pill-live" ng-if="cms.editIndex != null">
+                                <i class="material-icons tiny">edit_note</i> Editing Row #{{cms.editIndex + 1}}
+                            </span>
+                            <span class="admin-meta-pill" ng-if="cms.editIndex == null">
+                                <i class="material-icons tiny">web</i> {{cmsCurrent().page}}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="row" style="margin-bottom:0;">
+                        <div class="col {{field.col}}" ng-repeat="field in cmsCurrent().fields">
+                          <div ng-switch="field.type">
+
+                            <!-- Text / Number -->
+                            <div class="input-field" ng-switch-when="text">
+                                <i class="material-icons prefix">{{field.icon}}</i>
+                                <input id="cms_{{field.key}}" type="text" ng-model="cms.form[field.key]">
+                                <label for="cms_{{field.key}}">{{field.label}}<span ng-if="field.required"> *</span></label>
+                            </div>
+                            <div class="input-field" ng-switch-when="number">
+                                <i class="material-icons prefix">{{field.icon}}</i>
+                                <input id="cms_{{field.key}}" type="number" min="0" ng-model="cms.form[field.key]">
+                                <label for="cms_{{field.key}}">{{field.label}}<span ng-if="field.required"> *</span></label>
+                            </div>
+
+                            <!-- Textarea -->
+                            <div class="input-field" ng-switch-when="textarea">
+                                <i class="material-icons prefix">{{field.icon}}</i>
+                                <textarea id="cms_{{field.key}}" class="materialize-textarea" ng-model="cms.form[field.key]"></textarea>
+                                <label for="cms_{{field.key}}">{{field.label}}<span ng-if="field.required"> *</span></label>
+                            </div>
+
+                            <!-- Select -->
+                            <div class="cms-select-field" ng-switch-when="select">
+                                <div class="cms-select-label">
+                                    <i class="material-icons">{{field.icon}}</i>
+                                    {{field.label}}<span ng-if="field.required"> *</span>
+                                </div>
+                                <select class="browser-default" ng-model="cms.form[field.key]" ng-options="o.v as o.t for o in field.options">
+                                    <option value="">-- Select {{field.label}} --</option>
+                                </select>
+                            </div>
+                          </div>
+                        </div>
+                    </div>
+
+                    <!-- Display Status -->
+                    <div class="cms-status-row">
+                        <div class="valign-wrapper" style="gap:8px;">
+                            <i class="material-icons" ng-class="cms.form.is_active ? 'amber-text text-darken-2' : 'grey-text'">{{cms.form.is_active ? 'visibility' : 'visibility_off'}}</i>
+                            <span style="font-weight:500; color:#424242;">Display Status</span>
+                        </div>
+                        <div class="switch">
+                            <label>
+                                Inactive
+                                <input type="checkbox" ng-model="cms.form.is_active">
+                                <span class="lever"></span>
+                                Active
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="valign-wrapper" style="justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:18px;">
+                        <button type="button" class="waves-effect waves-grey btn-flat grey lighten-3 grey-text text-darken-3" style="border-radius:30px; text-transform:none;" ng-click="cmsReset()">
+                            <i class="material-icons left">clear</i>Reset Fields
+                        </button>
+                        <button type="button" class="waves-effect waves-light btn amber darken-2" style="border-radius:30px; text-transform:none;" ng-if="cms.editIndex != null" ng-click="cmsSave()">
+                            <i class="material-icons left">save</i>Save Changes
+                        </button>
+                        <button type="button" class="waves-effect waves-light btn btn-gold" style="border-radius:30px; text-transform:none;" ng-if="cms.editIndex == null" ng-click="cmsSave()">
+                            <i class="material-icons left">publish</i>Publish Entry
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Preview -->
+            <div class="col s12 l4">
+                <div class="card-panel ngsb-card z-depth-1" style="border-radius:20px; padding:22px;">
+                    <div class="admin-card-head-bar">
+                        <div class="valign-wrapper" style="gap:10px;">
+                            <div class="icon-badge"><i class="material-icons">preview</i></div>
+                            <div>
+                                <h6 style="margin:0; font-weight:500; color:#212121;">Live Preview</h6>
+                                <span class="grey-text" style="font-size:.78rem;">How it appears on {{cmsCurrent().page}}</span>
+                            </div>
+                        </div>
+                        <span class="admin-meta-pill" ng-class="{ 'pill-live': cms.form.is_active }">{{cms.form.is_active ? 'Visible' : 'Hidden'}}</span>
+                    </div>
+
+                    <div ng-switch="cms.sectionKey" ng-style="{ opacity: cms.form.is_active ? 1 : .45 }">
+
+                        <!-- Announcement banner -->
+                        <div ng-switch-when="announcements">
+                            <div class="cms-preview-label"><i class="material-icons">home</i> Home &bull; Alert Banner</div>
+                            <div class="cms-alert" ng-class="cms.form.alert_type || 'info'">
+                                <i class="material-icons">{{ cms.form.alert_type == 'danger' ? 'error_outline' : (cms.form.alert_type == 'warning' ? 'warning_amber' : 'info_outline') }}</i>
+                                <div>
+                                    <div class="alert-title">{{cms.form.title || 'Announcement Title'}}</div>
+                                    <div class="alert-msg">{{cms.form.message || 'Your announcement message will appear here.'}}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hero -->
+                        <div ng-switch-when="hero">
+                            <div class="cms-preview-label"><i class="material-icons">home</i> Home &bull; Hero Section</div>
+                            <div class="ngsb-hero cms-hero-preview">
+                                <div class="container" style="width:100%;">
+                                    <div class="hero-sub">New Gold Standard Bank</div>
+                                    <h4 class="hero-title">{{cms.form.heading || 'Welcome Heading'}}</h4>
+                                    <p class="hero-desc" style="margin:0;">{{cms.form.subtitle || 'Subtitle / tagline goes here.'}}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Access card -->
+                        <div ng-switch-when="shortcuts">
+                            <div class="cms-preview-label"><i class="material-icons">home</i> Home &bull; Quick Access</div>
+                            <div class="card-panel ngsb-card hover-lift z-depth-1" style="margin:0;">
+                                <div class="card-head">
+                                    <div class="icon-badge"><i class="material-icons">{{cms.form.icon || 'apps'}}</i></div>
+                                    <h5>{{cms.form.title || 'Card Title'}}</h5>
+                                </div>
+                                <p class="grey-text text-darken-1" style="margin:0 0 12px;">{{cms.form.description || 'Card description text.'}}</p>
+                                <a class="gold-link" href="javascript:void(0)">Open <i class="material-icons tiny" style="vertical-align:middle;">arrow_forward</i></a>
+                                <div class="grey-text" style="font-size:.75rem; margin-top:6px;">{{cms.form.link || '/NGSB/...'}}</div>
+                            </div>
+                        </div>
+
+                        <!-- Contact detail -->
+                        <div ng-switch-when="contactInfo">
+                            <div class="cms-preview-label"><i class="material-icons">contact_phone</i> Contact &bull; Details</div>
+                            <div class="contact-row">
+                                <div class="icon-badge">
+                                    <i class="material-icons">{{ {name:'badge', phone:'phone', email:'email', address:'place'}[cms.form.info_type] || 'info_outline' }}</i>
+                                </div>
+                                <div>
+                                    <div class="lbl">{{cms.form.info_type ? cmsOptionLabel('info_type', cms.form.info_type) : 'Info Type'}}</div>
+                                    <div class="val">{{cms.form.value || 'Value'}}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Social link -->
+                        <div ng-switch-when="socials">
+                            <div class="cms-preview-label"><i class="material-icons">contact_phone</i> Contact &bull; Social Links</div>
+                            <a class="social-link" href="javascript:void(0)" style="margin:0;">
+                                <div class="icon-badge"><i class="material-icons">public</i></div>
+                                <div>
+                                    <div style="font-weight:500;">{{cms.form.platform || 'Platform'}}</div>
+                                    <div class="url">{{cms.form.url || 'https://...'}}</div>
+                                </div>
+                                <i class="material-icons arrow">chevron_right</i>
+                            </a>
+                        </div>
+
+                        <!-- Partner bank card -->
+                        <div ng-switch-when="banks">
+                            <div class="cms-preview-label"><i class="material-icons">account_balance_wallet</i> Accounts &bull; Bank Card</div>
+                            <div class="bank-card z-depth-2">
+                                <div class="bank-top {{cms.form.gradient_class || 'g-gotyme'}}">
+                                    <div class="bank-logo">
+                                        <img ng-if="cms.form.logo_url" ng-src="{{cms.form.logo_url}}" alt="logo">
+                                        <span ng-if="!cms.form.logo_url" class="grey-text text-darken-3">{{cmsInitials(cms.form.bank_name)}}</span>
+                                    </div>
+                                    <div class="bank-name">{{cms.form.bank_name || 'Bank / Wallet Name'}}</div>
+                                    <div class="acc-number">**** **** 0000</div>
+                                </div>
+                                <div class="bank-body">
+                                    <div class="note">
+                                        <i class="material-icons">star</i>
+                                        <span>{{cms.form.perk_note || 'Interest rate or perk note'}}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Financial quote -->
+                        <div ng-switch-when="quotes">
+                            <div class="cms-preview-label"><i class="material-icons">account_balance_wallet</i> Accounts &bull; Financial Wisdom</div>
+                            <div class="card-panel" style="margin:0; border-radius:18px; border-left:6px solid #ffc107;">
+                                <span class="gold-chip">{{cms.form.category || 'Category Tip'}}</span>
+                                <div class="valign-wrapper" style="gap:10px; align-items:flex-start;">
+                                    <i class="material-icons" style="font-size:2.4rem; color:#ffc107; opacity:.6;">format_quote</i>
+                                    <div>
+                                        <p class="quote-text" style="font-size:1.05rem;">{{cms.form.quote || 'Quote text goes here.'}}</p>
+                                        <div class="quote-author">&mdash; {{cms.form.author || 'Author'}}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Story -->
+                        <div ng-switch-when="story">
+                            <div class="cms-preview-label"><i class="material-icons">info_outline</i> About &bull; Content Card</div>
+                            <div class="card-panel ngsb-card z-depth-1" style="margin:0;">
+                                <div class="card-head">
+                                    <div class="icon-badge"><i class="material-icons">auto_stories</i></div>
+                                    <h5>{{cms.form.section_title || 'Section Title'}}</h5>
+                                </div>
+                                <p class="grey-text text-darken-1" style="margin:0; white-space:pre-line;">{{cms.form.story || 'Narrative paragraph goes here.'}}</p>
+                            </div>
+                        </div>
+
+                        <!-- FAQ -->
+                        <div ng-switch-when="faqs">
+                            <div class="cms-preview-label"><i class="material-icons">info_outline</i> About &bull; FAQ</div>
+                            <div class="card-panel" style="margin:0; border-radius:16px; border:1px solid #eee; box-shadow:none;">
+                                <div class="valign-wrapper" style="justify-content:space-between; gap:10px;">
+                                    <span class="dark-chip">{{cms.form.category || 'Category'}}</span>
+                                    <span class="grey-text" style="font-size:.8rem;">#{{cms.form.sort_order || '-'}}</span>
+                                </div>
+                                <div class="valign-wrapper" style="gap:8px; margin-top:12px; font-weight:500; color:#212121;">
+                                    <i class="material-icons amber-text text-darken-2">help_outline</i>
+                                    {{cms.form.question || 'Question?'}}
+                                </div>
+                                <p class="grey-text text-darken-1" style="margin:8px 0 0 32px;">{{cms.form.answer || 'Answer details.'}}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 5.3 Published Content Table ===== -->
+        <div class="section-title" style="margin-top:20px;">
+            <i class="material-icons amber-text text-darken-2">{{cmsCurrent().icon}}</i>
+            <h4>Published Content</h4>
+            <div class="line"></div>
+        </div>
+
+        <div class="row">
+            <div class="col s12">
+                <div class="card-panel ngsb-card z-depth-2" style="border-radius:18px; padding:24px;">
+                    <div class="admin-card-head-bar">
+                        <div class="valign-wrapper" style="gap:12px;">
+                            <div class="icon-badge"><i class="material-icons">table_rows</i></div>
+                            <div>
+                                <h5 style="margin:0; font-weight:400; color:#212121; font-size:1.25rem;">{{cmsCurrent().label}}</h5>
+                                <span class="grey-text text-darken-1" style="font-size:.85rem;">{{cmsCurrent().items.length}} entries on the {{cmsCurrent().page}} page &bull; click a status pill to toggle it</span>
+                            </div>
+                        </div>
+                        <div class="cms-search">
+                            <i class="material-icons">search</i>
+                            <input type="text" placeholder="Search entries..." ng-model="cms.search">
+                        </div>
+                    </div>
+
+                    <table class="highlight responsive-table admin-table cms-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Item Title</th>
+                                <th ng-if="cmsCurrent().badgeKey">Type</th>
+                                <th>Target Page</th>
+                                <th>Status</th>
+                                <th>Last Updated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="item in filtered = (cmsCurrent().items | filter:cms.search)" ng-class="{ 'cms-row-editing': cmsIsEditing(item) }">
+                                <td><strong>{{$index + 1}}</strong></td>
+                                <td>
+                                    <div class="cms-title-cell">
+                                        <div class="cms-swatch {{item[cmsCurrent().swatchKey]}}" ng-if="cmsCurrent().swatchKey"></div>
+                                        <div class="icon-badge" ng-if="cmsCurrent().iconKey" style="width:38px; height:38px; border-radius:10px;">
+                                            <i class="material-icons" style="font-size:20px;">{{item[cmsCurrent().iconKey]}}</i>
+                                        </div>
+                                        <div>
+                                            <div class="t-main">{{item[cmsCurrent().titleKey] | limitTo:60}}{{item[cmsCurrent().titleKey].length > 60 ? '...' : ''}}</div>
+                                            <div class="t-sub" ng-if="cmsCurrent().subKey">{{item[cmsCurrent().subKey] | limitTo:70}}{{item[cmsCurrent().subKey].length > 70 ? '...' : ''}}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td ng-if="cmsCurrent().badgeKey">
+                                    <span class="cms-type-pill {{item[cmsCurrent().badgeKey]}}">{{cmsOptionLabel(cmsCurrent().badgeKey, item[cmsCurrent().badgeKey])}}</span>
+                                </td>
+                                <td><span class="admin-meta-pill">{{cmsCurrent().page}}</span></td>
+                                <td>
+                                    <span class="admin-meta-pill cms-status-pill" ng-class="item.is_active ? 'pill-live' : 'pill-off'" ng-click="cmsToggleActive(item)" title="Click to toggle">
+                                        <i class="material-icons tiny">{{item.is_active ? 'visibility' : 'visibility_off'}}</i>
+                                        {{item.is_active ? 'Active' : 'Inactive'}}
+                                    </span>
+                                </td>
+                                <td class="grey-text text-darken-1" style="font-size:.88rem;">{{item.updated_at | date:'MMM d, y h:mm a'}}</td>
+                                <td>
+                                    <a class="waves-effect waves-light btn-small amber darken-2" ng-click="cmsEdit(item)">
+                                        <i class="material-icons left">edit</i>Edit
+                                    </a>
+                                    <a class="waves-effect waves-light btn-small red darken-2" ng-click="cmsDelete(item)">
+                                        <i class="material-icons left">delete</i>Delete
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr ng-if="filtered.length == 0">
+                                <td colspan="7" class="grey-text center-align" style="padding:40px 16px;">
+                                    <i class="material-icons medium grey-text text-lighten-1" style="display:block; margin-bottom:8px;">{{cms.search ? 'search_off' : 'inbox'}}</i>
+                                    <span ng-if="!cms.search">No {{cmsCurrent().label}} entries yet. Use the form above to publish one.</span>
+                                    <span ng-if="cms.search">No entries match "{{cms.search}}".</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+

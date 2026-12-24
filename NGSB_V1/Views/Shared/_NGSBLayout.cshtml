@@ -7,44 +7,99 @@
 
     <meta name="viewport" content="width=device-width" />
     <title>@ViewBag.Title</title>
+
+    <link rel="stylesheet" href="~/Content/Business-Design/ngsb-theme.css?v=@DateTime.Now.Ticks">
+    <link rel="stylesheet" href="~/Content/Business-Design/ngsb-pages.css?v=@DateTime.Now.Ticks">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/v/dt/dt-3.1.8/datatables.min.css">
 </head>
-<body ng-app="NGSBModule" ng-controller="NGSBController" class="grey lighten-3">
-    <div>
+<body ng-app="NGSBModule" ng-controller="NGSBController" ng-cloak>
+    <div class="page-wrap">
         @RenderBody()
     </div>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
     <script src="~/Scripts/jquery-3.7.0.min.js"></script>
-    <script src="~/Scripts/angular.min.js"></script>
-    <script src="~/Scripts/HolyScripts/module.js"></script>
-    <script src="~/Scripts/HolyScripts/service.js"></script>
-    <script src="~/Scripts/HolyScripts/controller.js"></script>
+    <script src="~/Scripts/angular.min.js?v=@DateTime.Now.Ticks"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular-chart.js/2.1.1/angular-chart.min.js"></script>
+    <script src="~/Scripts/HolyScripts/module.js?v=@DateTime.Now.Ticks"></script>
+    <script src="~/Scripts/HolyScripts/service.js?v=@DateTime.Now.Ticks"></script>
+    <script src="~/Scripts/HolyScripts/controller.js?v=@DateTime.Now.Ticks"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+    <script src="https://cdn.datatables.net/v/dt/dt-3.1.8/datatables.min.js"></script>
+
     <script>
 
-                // Custom Script here
+                                                // Custom Script here
+                                        document.addEventListener('DOMContentLoaded', function () {
+                                            // Mobile side menu
+                                            if (window.M) { M.Sidenav.init(document.querySelectorAll('.sidenav')); }
+                                            // Highlight the active nav link
+                                            var path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+                                            document.querySelectorAll('nav.ngsb-nav ul a[href], .sidenav a[href], .ngsb-footer a[href]').forEach(function (a) {
+                                                var href = (a.getAttribute('href') || '').replace(/\/+$/, '').toLowerCase();
+                                                if (href && href === path) a.classList.add('active');
+                                            });
+                                        });
 
     </script>
 
-    <footer class="page-footer grey darken-4">
+    <footer class="page-footer ngsb-footer">
         <div class="container">
             <div class="row">
-                <div class="col l6 s12">
-                    <h5 class="amber-text text-lighten-2">New Gold Standard Bank</h5>
-                    <p class="grey-text text-lighten-4">Website Version of the App NGSB. Available in Android Only</p>
-                    <p class="grey-text text-darken-2">coming soon in IOS</p>
+                <div class="col l5 s12">
+                    <div class="footer-sub">Website Version</div>
+                    <h5 class="white-text">New Gold Standard Bank</h5>
+                    <p class="grey-text text-lighten-1">Website Version of the App NGSB. Available in Android Only</p>
+                    <p class="grey-text">coming soon in IOS</p>
                 </div>
-                <div class="col l4 offset-l2 s12">
+                <div class="col l3 offset-l1 m6 s12">
+                    <div class="footer-sub">Explore</div>
+                    <h5 class="white-text">Company</h5>
+                    <ul class="ngsb-footer-links">
+                        <li>
+                            <a href="/NGSB/About" ng-click="PageGo('About')">
+                                <i class="material-icons tiny">info_outline</i>
+                                <span>About NGSB</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/NGSB/Contact" ng-click="PageGo('Contact')">
+                                <i class="material-icons tiny">mail_outline</i>
+                                <span>Contact Us</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col l3 m6 s12">
+                    <div class="footer-sub">Quick</div>
                     <h5 class="white-text">Links</h5>
-                    <ul>
-                        <li><a class="grey-text text-lighten-3" href="#!">Download</a></li>
-                        <li><a class="grey-text text-lighten-3" href="#!">Donation</a></li>
+                    <ul class="ngsb-footer-links">
+                        <li>
+                            <a href="#!">
+                                <i class="material-icons tiny">android</i>
+                                <span>Download</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#!">
+                                <i class="material-icons tiny">favorite_border</i>
+                                <span>Donation</span>
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>
         </div>
-        <div class="footer-copyright black">
-            <div class="container center-align grey-text text-darken-1">
-                NGSB Mobile and Web Application Project
+        <div class="footer-copyright">
+            <div class="container ngsb-footer-bottom">
+                <span class="grey-text">NGSB Mobile and Web Application Project</span>
+                <div class="ngsb-footer-bottom-nav">
+                    <a href="/NGSB/About" ng-click="PageGo('About')">About</a>
+                    <span class="footer-dot">&middot;</span>
+                    <a href="/NGSB/Contact" ng-click="PageGo('Contact')">Contact</a>
+                </div>
             </div>
         </div>
     </footer>
